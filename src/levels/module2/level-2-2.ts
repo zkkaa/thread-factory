@@ -133,7 +133,7 @@ export const level2_2: LevelDefinition = {
   layoutId: '2-2',
   resultMode: 'verdict',
   threads: LEVEL_2_2_THREADS,
-sharedVars: { [MARKER]: 0 },
+  sharedVars: { [MARKER]: 0 },
   resources: [
     { kind: 'board', id: LEVEL_2_2_BOARD, label: 'Papan Pengumuman' },
     {

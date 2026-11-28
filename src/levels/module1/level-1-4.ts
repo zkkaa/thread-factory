@@ -57,25 +57,20 @@ export const level1_4: LevelDefinition = {
     {
       mood: 'netral',
       text:
-        'Sekarang bagian pengepakan, Mandor. Robot perakit menaruh 3 barang di meja. ' +
-        'Robot pengepak baru boleh mulai setelah ketiga barang itu ada.',
+        'Sekarang bagian pengepakan. Perakit menaruh 3 barang di meja, ' +
+        'pengepak baru boleh mulai setelah ketiganya ada.',
     },
     {
       mood: 'sedih',
       text:
-        'Tanpa pengaman, pengepak akan terus-menerus melirik meja sambil bertanya, ' +
-        '"Sudah ada belum? Sudah ada belum?" Dia sibuk, tapi tidak menghasilkan ' +
-        'apa-apa, dan baterainya terkuras. Ini disebut busy waiting. Misi berhasil ' +
-        'jika barang di meja 3, pengepak mengepak setelah barang cukup, dan waktu ' +
-        'busy waiting tidak lebih dari 10 tick.',
+        'Tanpa pengaman, pengepak terus bertanya, "Sudah ada belum?" ' +
+        'Itu busy waiting: sia-sia dan baterai terkuras. Batasnya 10 tick.',
     },
     {
       mood: 'senang',
       text:
-        'Alatmu adalah Lampu Sinyal, seperti bel panggilan. Pengepak tidur dulu, dan ' +
-        'perakit menyalakan lampu setelah barang ketiga siap. Kunci Meja sudah ' +
-        'dipasang otomatis. Tentukan di mana lampu dinyalakan, lalu lihat meter ' +
-        'baterai Pengepak.',
+        'Alatmu Lampu Sinyal: pengepak tidur, perakit menyalakan lampu ' +
+        'setelah barang ketiga siap. Tentukan di mana lampunya menyala.',
     },
   ],
 

@@ -15,25 +15,20 @@ export const level1_2: LevelDefinition = {
     {
       mood: 'netral',
       text:
-        'Kerja bagus, Mandor! Papan Stok sudah aman. Sekarang pabrik punya dua ' +
-        'core atau tempat kerja, sehingga kedua robot bisa bekerja bersamaan. ' +
-        'Misimu masih sama, yaitu memastikan stok akhir tepat 10.',
+        'Kerja bagus, Mandor! Sekarang ada dua core, jadi dua robot bisa ' +
+        'bekerja bersamaan. Target masih sama: stok akhir 10.',
     },
     {
       mood: 'berpikir',
       text:
-        'Bedanya, kali ini pintu boleh dipasang di mana saja, bahkan sebelum proses ' +
-        'merakit. Kalau pintunya terlalu besar, robot yang menunggu hanya diam, dan ' +
-        'satu meja kerja jadi kosong. Datanya tetap benar, tapi kerjanya lambat. Pada ' +
-        'seed 10, bintang 2 jika selesai dalam 45 tick, dan bintang 3 jika total waktu ' +
-        'tunggu maksimal 25 tick.',
+        'Bedanya, pintu boleh dipasang di mana saja. Pintu yang terlalu ' +
+        'besar membuat robot diam dan satu core menganggur.',
     },
     {
       mood: 'netral',
       text:
-        'Coba dua cara. Pertama, pasang pintu yang menutupi semuanya, termasuk ' +
-        'merakit, dan catat berapa tick-nya. Kedua, pasang pintu yang hanya menutupi ' +
-        'bagian Papan Stok. Bandingkan. Selamat bekerja!',
+        'Coba pintu yang menutupi semuanya, lalu pintu yang hanya ' +
+        'menutupi Papan Stok. Bandingkan tick-nya!',
     },
   ],
   hints: [

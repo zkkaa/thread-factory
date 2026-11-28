@@ -51,25 +51,22 @@ export const level1_5: LevelDefinition = {
     {
       mood: 'netral',
       text:
-        'Delapan robot merakit produk, dua kali putaran. Tiap putaran, robot masuk ' +
-        'Aula Mesin, lalu mencatat hasilnya di Papan Stok. Pengepak menunggu di ' +
-        'ujung lini sampai ada barang yang siap dikepak.',
+        'Delapan robot merakit dua putaran: masuk Aula Mesin, lalu ' +
+        'mencatat di Papan Stok. Pengepak menunggu di ujung lini.',
     },
     {
       mood: 'berpikir',
       text:
-        `Aula hanya punya ${LEVEL_1_5_CAPACITY} mesin. Papan Stok diubah banyak robot ` +
-        `dan harus berakhir tepat ${LEVEL_1_5_TARGET}. Pengepak tidak boleh terus ` +
-        `mengecek barang. Bintang 1 butuh hasil benar tanpa bentrok dan tanpa busy ` +
-        `waiting. Pada seed 10, bintang 2 jika selesai dalam ${FAST} tick, dan ` +
-        `bintang 3 jika total waktu tunggu paling banyak ${LOW_WAIT} tick.`,
+        `Aula hanya punya ${LEVEL_1_5_CAPACITY} mesin dan stok harus ` +
+        `berakhir tepat ${LEVEL_1_5_TARGET}. Pengepak tidak boleh terus ` +
+        `mengecek barang.`,
     },
     {
       mood: 'senang',
       text:
-        'Ada tiga alat, urut dari kiri ke kanan: Kartu Akses untuk aula, Pintu Mutex ' +
-        'untuk Papan Stok, dan Lampu Sinyal untuk Pengepak. Satu alat tidak bisa ' +
-        'menggantikan yang lain. Amati dulu apa yang salah, baru pilih alatnya.',
+        'Tiga alat: Kartu Akses untuk aula, Pintu Mutex untuk Papan Stok, ' +
+        'Lampu Sinyal untuk Pengepak. Amati dulu masalahnya, baru pilih ' +
+        'alat.',
     },
   ],
   hints: [

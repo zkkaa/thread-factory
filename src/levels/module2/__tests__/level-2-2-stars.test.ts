@@ -10,7 +10,11 @@ function playSeed1(policy: RwPolicy) {
   const controller = new SimulationController();
   controller.loadLevel(level2_2, level2_2.tutorialSeed);
   controller.placeTool(buildRwTool(setup, policy));
-  for (let i = 0; i < 2000 && controller.getState().runState !== 'finished'; i++) {
+  for (
+    let i = 0;
+    i < 2000 && controller.getState().runState !== 'finished';
+    i++
+  ) {
     controller.step();
   }
   return controller.getState().result;

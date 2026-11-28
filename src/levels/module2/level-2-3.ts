@@ -52,19 +52,24 @@ export const level2_3: LevelDefinition = {
   title: 'Meja Teknisi',
   intro: [
     {
-      text: `Ada ${LEVEL_2_3_TECHNICIANS} teknisi duduk melingkar, dan di antara tiap dua teknisi ada satu kunci inggris. Untuk bekerja, seorang teknisi butuh DUA kunci: kiri dan kanannya.`,
       mood: 'netral',
-    },
-    {
-      text: `Misimu: semua teknisi harus selesai bekerja ${LEVEL_2_3_MEALS} kali. Tekan Run tanpa alat dulu dan perhatikan apa yang terjadi.`,
-      mood: 'berpikir',
-    },
-    {
       text:
-        'Kalau semua teknisi mengambil kunci kirinya bersamaan, masing-masing menunggu kunci kanan yang dipegang tetangganya, dan tidak ada yang bisa maju. ' +
-        'Kalau mereka macet, kamu punya dua jalan: cegah macet dengan Kartu Akses di sekeliling pekerjaan, ' +
-        'atau biarkan macet lalu tekan "Rampas kunci" untuk memaksa satu teknisi melepas kuncinya (pekerjaannya diulang dari awal).',
+        `Ada ${LEVEL_2_3_TECHNICIANS} teknisi duduk melingkar, dengan ` +
+        `satu kunci inggris di antara tiap dua teknisi. Tiap teknisi ` +
+        `butuh DUA kunci: kiri dan kanan.`,
+    },
+    {
+      mood: 'berpikir',
+      text:
+        `Misi: semua teknisi selesai bekerja ${LEVEL_2_3_MEALS} kali. ` +
+        `Tekan Run tanpa alat dulu dan lihat apa yang terjadi.`,
+    },
+    {
       mood: 'netral',
+      text:
+        'Kalau semua mengambil kunci kiri bersamaan, mereka saling ' +
+        'menunggu dan macet. Cegah dengan Kartu Akses, atau biarkan macet ' +
+        'lalu tekan "Rampas kunci".',
     },
   ],
   hints: [

@@ -37,23 +37,21 @@ export const level1_3: LevelDefinition = {
     {
       mood: 'netral',
       text:
-        'Selamat datang di Aula Mesin! Hari ini 8 robot ingin masuk ke aula sekaligus. ' +
-        'Tapi aula hanya punya 3 mesin, jadi paling banyak 3 robot boleh berada di dalam.',
+        'Selamat datang di Aula Mesin! 8 robot ingin masuk, tapi aula ' +
+        'hanya punya 3 mesin.',
     },
     {
       mood: 'berpikir',
       text:
-        'Kalau lebih dari 3 robot masuk, listrik korsleting dan terjadi BENTROK. ' +
-        'Jangan sampai! Pada seed 10, bintang 2 jika selesai dalam 80 tick, dan ' +
-        'bintang 3 jika total waktu tunggu paling banyak 170 tick.',
+        'Kalau lebih dari 3 robot masuk, listrik korsleting dan terjadi ' +
+        'BENTROK. Jangan sampai!',
     },
     {
       mood: 'senang',
       text:
-        'Alatmu adalah Kartu Akses (counting semaphore): jumlah kartu ' +
-        'menentukan berapa robot boleh berada di dalam aula. Pasang gerbang ' +
-        'kartu dari pintu masuk sampai pintu keluar aula, lalu coba beberapa ' +
-        'jumlah kartu dan bandingkan hasilnya. Selamat bekerja!',
+        'Alatmu Kartu Akses (counting semaphore): jumlah kartu = jumlah ' +
+        'robot yang boleh di dalam. Pasang di sekeliling aula, lalu coba ' +
+        'beberapa jumlah.',
     },
   ],
   hints: [

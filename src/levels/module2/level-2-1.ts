@@ -59,26 +59,21 @@ export const level2_1: LevelDefinition = {
     {
       mood: 'netral',
       text:
-        'Selamat datang di Modul 2, Mandor! Dua perakit di kiri menaruh barang ke ban berjalan, ' +
-        'dan dua pengepak di kanan mengambilnya dari ujung satunya. ' +
-        'Ban ini hanya muat 3 barang, sedangkan total ada 8 barang yang harus sampai ke pengepak.',
+        'Selamat datang di ban berjalan! Dua perakit menaruh barang, dua ' +
+        'pengepak mengambilnya. Ban hanya muat 3 barang, totalnya 8.',
     },
     {
       mood: 'sedih',
       text:
-        'Sekarang belum ada aturan, jadi kacau. Kalau perakit terlalu cepat, ban penuh dan barang ' +
-        'jatuh (overflow). Kalau pengepak terlalu cepat, tangannya meraih ban kosong (underflow). ' +
-        'Misimu: 8 barang sampai ke pengepak, tidak ada yang jatuh, dan tidak ada yang meraih kosong. ' +
-        'Pada seed 10, bintang 2 jika selesai dalam 24 tick, dan bintang 3 jika total waktu tunggu ' +
-        'semua robot maksimal 12 tick.',
+        'Tanpa aturan, perakit yang terlalu cepat membuat barang jatuh, ' +
+        'dan pengepak bisa meraih ban kosong. Misi: 8 barang sampai ' +
+        'dengan selamat.',
     },
     {
       mood: 'berpikir',
       text:
-        'Alatmu dua penghitung, seperti papan di gudang. Penjaga Slot untuk perakit: menghitung ' +
-        'tempat kosong di ban, dan kalau sudah habis, perakit menunggu. Penjaga Barang untuk ' +
-        'pengepak: menghitung barang yang siap diambil, dan kalau nol, pengepak menunggu. ' +
-        'Pasang keduanya, lalu tekan Run.',
+        'Ada dua penjaga: Penjaga Slot (ruang kosong) dan Penjaga Barang ' +
+        '(barang siap diambil). Pasang keduanya, lalu Run!',
     },
   ],
   hints: [

@@ -42,25 +42,21 @@ export const level1_1: LevelDefinition = {
     {
       mood: 'netral',
       text:
-        'Halo, Mandor baru! Selamat datang di pabrik. Dua robot kita masing-masing ' +
-        'merakit 5 produk. Tiap satu produk selesai, robot menambah angka di Papan ' +
-        'Stok sebanyak 1. Jadi di akhir, angkanya harus 10.',
+        'Halo, Mandor baru! Dua robot masing-masing merakit 5 produk. ' +
+        'Tiap produk menambah 1 di Papan Stok, jadi akhirnya harus 10.',
     },
     {
       mood: 'berpikir',
       text:
-        'Masalahnya, kadang angka akhir kurang dari 10. Bayangkan dua orang mencatat saldo di ' +
-        'buku yang sama pada saat bersamaan. Keduanya melihat angka 5, keduanya menulis 6, ' +
-        'padahal seharusnya 7. Satu tambahan hilang! Coba jalankan dulu tanpa pengaman dan lihat ' +
-        'sendiri. Bintang 1: stok akhir tepat 10. Pada seed 10, bintang 2 jika selesai dalam 60 tick, dan ' +
-        'bintang 3 jika total waktu tunggu kedua robot maksimal 25 tick.',
+        'Tapi kadang hasilnya kurang. Dua robot membaca angka yang sama ' +
+        'lalu sama-sama menulis, jadi satu tambahan hilang. Coba Run ' +
+        'tanpa pengaman!',
     },
     {
       mood: 'netral',
       text:
-        'Alatmu adalah Pintu Mutex: pintu dengan satu kunci, seperti bilik toilet. ' +
-        'Kalau ada yang di dalam, yang lain antre di luar. Pasang pintunya di bagian ' +
-        'yang menyentuh Papan Stok, lalu jalankan lagi.',
+        'Alatmu Pintu Mutex: satu kunci, satu robot di dalam. Pasang di ' +
+        'bagian yang menyentuh Papan Stok.',
     },
   ],
   hints: [
