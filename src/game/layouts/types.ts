@@ -177,6 +177,35 @@ export interface LaneHallLayout {
 }
 
 /**
+ * Gambar arena meja barang (Level 1-4). Semua sprite dipasang pada skala 1:1
+ * (ukuran berkas ada di assetManifest.DESK_ART); posisi sprite adalah SUDUT
+ * KIRI ATAS. Lampu sinyal memakai `DeskLayout.lamp` (titik tengah). Angka
+ * hanya boleh ada di berkas layout, bukan di scene atau view.
+ */
+export interface DeskArt {
+  /** Sabuk konveyor mendatar; digambar kode di belakang mesin dan kotak. */
+  conveyor: Rect;
+  /** Mesin perakit dengan lengan (spritesheet 5 frame). */
+  assembler: Point;
+  /** Mesin pengepak dengan lengan (spritesheet 5 frame). */
+  packer: Point;
+  /** Kotak sinyal (meja barang) berkaca tiga sekat. */
+  signalBox: Point;
+  /** Rak penyimpanan barang di ujung sabuk. */
+  storage: Point;
+  /**
+   * Titik tengah tiap peti di dalam kotak sinyal, dari BAWAH ke ATAS; satu
+   * per barang target (goal.target.value).
+   */
+  boxSlots: Point[];
+  /**
+   * Titik tengah tiap peti di rak penyimpanan, dari KIRI ke KANAN; satu per
+   * barang target.
+   */
+  storageSlots: Point[];
+}
+
+/**
  * Arena jenis meja barang (Level 1-4, T-092): satu perakit, satu pengepak, dan
  * meja di antaranya. Robot diam di titiknya (tidak berjalan); yang berubah
  * adalah angka di meja, lampu sinyal, meter baterai, dan penanda tidur.
@@ -200,6 +229,8 @@ export interface DeskLayout {
   lamp: Point;
   /** Pusat badan meter baterai pengepak. */
   battery: Point;
+  /** Gambar dan sprite; bila kosong, view memakai placeholder geometris. */
+  art?: DeskArt | undefined;
 }
 
 /**

@@ -1,58 +1,130 @@
 import { GameObjects, Scene } from 'phaser';
+import { DESK_ART, TINY_FACTORY, TINY_FRAMES } from '../assetManifest';
+import type { ArmPose } from '../armFrames';
 import type { DeskState } from '../deskState';
-import type { DeskLayout, Rect } from '../layouts/types';
+import type { DeskArt, DeskLayout, Rect } from '../layouts/types';
 import { REDUCE_MOTION_KEY } from '../registryKeys';
-import { COLORS, DEPTH, DESK, HALL, TEXT_STYLE } from '../theme';
+import {
+  COLORS,
+  DEPTH,
+  DESK,
+  DESK_ART_STYLE,
+  HALL,
+  LABEL_STYLE,
+  TEXT_STYLE,
+} from '../theme';
+
+/** Pose kedua lengan pada satu pembaruan (hanya dipakai mode bergambar). */
+export interface DeskArms {
+  assembler: ArmPose;
+  packer: ArmPose;
+}
+
+/** Bagian arena yang hanya ada pada mode bergambar. */
+interface ArtParts {
+  assembler: GameObjects.Image;
+  packer: GameObjects.Image;
+  assemblerLabel: GameObjects.Text;
+  packerLabel: GameObjects.Text;
+  lampImage: GameObjects.Image;
+  crates: GameObjects.Image[];
+}
+
+/** Bagian arena yang hanya ada pada mode placeholder. */
+interface PlainParts {
+  lamp: GameObjects.Arc;
+}
 
 /**
- * Bagian tetap arena meja barang: tiga zona, angka di meja, lampu sinyal
- * (disertai label teks), penanda tidur (zzz, melayang kecuali "kurangi
- * animasi" aktif), dan teks status pengepak. Hanya menggambar; semua nilai
- * datang dari DeskState.
+ * Bagian tetap arena meja barang. Mode bergambar (layout.art ada dan semua
+ * tekstur termuat): sabuk, lengan, kotak sinyal, rak, lampu bergambar, dan
+ * peti. Mode placeholder: zona persegi dan lingkaran lampu. Keduanya memakai
+ * angka di meja, label lampu (warna selalu disertai teks), penanda tidur
+ * (zzz), dan teks status pengepak. Hanya menggambar; semua nilai datang dari
+ * DeskState.
  */
 export class DeskView {
+  /** True bila yang tampil adalah mode bergambar. */
+  readonly usesArt: boolean;
   private readonly objects: GameObjects.GameObject[] = [];
   private readonly scene: Scene;
   private readonly count: GameObjects.Text;
-  private readonly lamp: GameObjects.Arc;
   private readonly lampLabel: GameObjects.Text;
   private readonly zzz: GameObjects.Text;
   private readonly zzzBaseY: number;
   private readonly mode: GameObjects.Text;
+  private readonly art: ArtParts | null;
+  private readonly plain: PlainParts | null;
   private floating = false;
 
   constructor(scene: Scene, layout: DeskLayout) {
     this.scene = scene;
-    this.addZone(scene, layout.workZone, 'Area Perakit');
-    this.addZone(scene, layout.packZone, 'Area Pengepak');
-    this.addZone(scene, layout.table, 'Meja Barang', true);
+    const art = layout.art;
+    this.usesArt = art !== undefined && DeskView.texturesReady(scene);
+
     const { table } = layout;
-    this.count = this.track(
-      scene.add
-        .text(table.x + table.width / 2, table.y + table.height / 2 + 12, '', {
-          ...TEXT_STYLE,
-          fontSize: DESK.countFontSize,
-        })
-        .setOrigin(0.5)
-        .setDepth(DEPTH.slot),
-    );
-    this.lamp = this.track(
-      scene.add
-        .circle(layout.lamp.x, layout.lamp.y, DESK.lampRadius, DESK.lampRed)
-        .setStrokeStyle(DESK.lampStrokeWidth, DESK.lampStroke)
-        .setDepth(DEPTH.gate),
-    );
-    this.lampLabel = this.track(
-      scene.add
-        .text(
-          layout.lamp.x,
-          layout.lamp.y - DESK.lampRadius - DESK.lampLabelGap,
-          '',
-          { ...TEXT_STYLE, fontSize: DESK.lampLabelFontSize },
-        )
-        .setOrigin(0.5, 1)
-        .setDepth(DEPTH.gate),
-    );
+    if (art !== undefined && this.usesArt) {
+      this.art = this.buildArt(scene, layout, art);
+      this.plain = null;
+      this.count = this.track(
+        scene.add
+          .text(
+            table.x + table.width / 2,
+            table.y + table.height + DESK_ART_STYLE.countGap,
+            '',
+            { ...TEXT_STYLE, fontSize: DESK.countFontSize },
+          )
+          .setOrigin(0.5, 0)
+          .setDepth(DEPTH.slot),
+      );
+      this.lampLabel = this.track(
+        scene.add
+          .text(
+            layout.lamp.x,
+            layout.lamp.y - DESK_ART.lampRed.height / 2 - DESK.lampLabelGap,
+            '',
+            { ...LABEL_STYLE, fontSize: DESK.lampLabelFontSize },
+          )
+          .setOrigin(0.5, 1)
+          .setDepth(DEPTH.robotLabel),
+      );
+    } else {
+      this.art = null;
+      this.addZone(scene, layout.workZone, 'Area Perakit');
+      this.addZone(scene, layout.packZone, 'Area Pengepak');
+      this.addZone(scene, layout.table, 'Meja Barang', true);
+      this.count = this.track(
+        scene.add
+          .text(
+            table.x + table.width / 2,
+            table.y + table.height / 2 + 12,
+            '',
+            { ...TEXT_STYLE, fontSize: DESK.countFontSize },
+          )
+          .setOrigin(0.5)
+          .setDepth(DEPTH.slot),
+      );
+      this.plain = {
+        lamp: this.track(
+          scene.add
+            .circle(layout.lamp.x, layout.lamp.y, DESK.lampRadius, DESK.lampRed)
+            .setStrokeStyle(DESK.lampStrokeWidth, DESK.lampStroke)
+            .setDepth(DEPTH.gate),
+        ),
+      };
+      this.lampLabel = this.track(
+        scene.add
+          .text(
+            layout.lamp.x,
+            layout.lamp.y - DESK.lampRadius - DESK.lampLabelGap,
+            '',
+            { ...TEXT_STYLE, fontSize: DESK.lampLabelFontSize },
+          )
+          .setOrigin(0.5, 1)
+          .setDepth(DEPTH.gate),
+      );
+    }
+
     this.zzzBaseY = layout.packerSpot.y - DESK.zzzLift;
     this.zzz = this.track(
       scene.add
@@ -76,10 +148,39 @@ export class DeskView {
     );
   }
 
-  update(state: DeskState): void {
+  /** Semua tekstur Level 1-4 sudah termuat (kalau tidak, pakai placeholder). */
+  private static texturesReady(scene: Scene): boolean {
+    const keys = [
+      DESK_ART.assembler.key,
+      DESK_ART.packer.key,
+      DESK_ART.signalBox.key,
+      DESK_ART.lampRed.key,
+      DESK_ART.lampGreen.key,
+      DESK_ART.storage.key,
+    ];
+    return keys.every((key) => scene.textures.exists(key));
+  }
+
+  update(state: DeskState, arms?: DeskArms): void {
     this.count.setText(`barang: ${state.items} / ${state.target}`);
-    this.lamp.setFillStyle(state.lampGreen ? DESK.lampGreen : DESK.lampRed);
     this.lampLabel.setText(state.lampLabel);
+    this.plain?.lamp.setFillStyle(
+      state.lampGreen ? DESK.lampGreen : DESK.lampRed,
+    );
+    if (this.art !== null) {
+      this.art.lampImage.setTexture(
+        state.lampGreen ? DESK_ART.lampGreen.key : DESK_ART.lampRed.key,
+      );
+      this.art.crates.forEach((crate, index) =>
+        crate.setVisible(index < state.items),
+      );
+      if (arms !== undefined) {
+        this.art.assembler.setFrame(arms.assembler.frame);
+        this.art.packer.setFrame(arms.packer.frame);
+        this.art.assemblerLabel.setText(arms.assembler.label);
+        this.art.packerLabel.setText(arms.packer.label);
+      }
+    }
     const sleeping = state.packerMode === 'sleeping';
     this.zzz.setVisible(sleeping);
     const reduceMotion = this.scene.registry.get(REDUCE_MOTION_KEY) === true;
@@ -91,6 +192,84 @@ export class DeskView {
     this.scene.tweens.killTweensOf(this.zzz);
     for (const object of this.objects) object.destroy();
     this.objects.length = 0;
+  }
+
+  /** Membangun sabuk, sprite, label lengan, lampu, dan peti (mode bergambar). */
+  private buildArt(scene: Scene, layout: DeskLayout, art: DeskArt): ArtParts {
+    const { conveyor } = art;
+    this.track(
+      scene.add
+        .rectangle(
+          conveyor.x + conveyor.width / 2,
+          conveyor.y + conveyor.height / 2,
+          conveyor.width,
+          conveyor.height,
+          DESK_ART_STYLE.conveyorFill,
+        )
+        .setStrokeStyle(
+          DESK_ART_STYLE.conveyorStrokeWidth,
+          DESK_ART_STYLE.conveyorStroke,
+        )
+        .setDepth(DEPTH.track),
+    );
+
+    const picture = (
+      key: string,
+      at: { x: number; y: number },
+      frame?: number,
+    ): GameObjects.Image =>
+      this.track(
+        scene.add.image(at.x, at.y, key, frame).setOrigin(0, 0).setDepth(DEPTH.slot),
+      );
+    this.track(picture(DESK_ART.storage.key, art.storage));
+    this.track(picture(DESK_ART.signalBox.key, art.signalBox));
+    const assembler = picture(DESK_ART.assembler.key, art.assembler, 0);
+    const packer = picture(DESK_ART.packer.key, art.packer, 0);
+
+    const armLabel = (
+      at: { x: number; y: number },
+      frameWidth: number,
+    ): GameObjects.Text =>
+      this.track(
+        scene.add
+          .text(at.x + frameWidth / 2, at.y - DESK_ART_STYLE.armLabelGap, '', {
+            ...LABEL_STYLE,
+            align: 'center',
+          })
+          .setOrigin(0.5, 1)
+          .setDepth(DEPTH.robotLabel),
+      );
+
+    const lampImage = this.track(
+      scene.add
+        .image(layout.lamp.x, layout.lamp.y, DESK_ART.lampRed.key)
+        .setDepth(DEPTH.lock),
+    );
+
+    // Peti hanya bila ikon tersedia; tanpa itu, angka "barang: x / y" cukup.
+    const crates: GameObjects.Image[] = [];
+    if (scene.textures.exists(TINY_FACTORY.key)) {
+      for (const slot of art.boxSlots) {
+        crates.push(
+          this.track(
+            scene.add
+              .image(slot.x, slot.y, TINY_FACTORY.key, TINY_FRAMES.crate)
+              .setDisplaySize(DESK_ART_STYLE.crateSize, DESK_ART_STYLE.crateSize)
+              .setDepth(DEPTH.gate)
+              .setVisible(false),
+          ),
+        );
+      }
+    }
+
+    return {
+      assembler,
+      packer,
+      assemblerLabel: armLabel(art.assembler, DESK_ART.assembler.frameWidth),
+      packerLabel: armLabel(art.packer, DESK_ART.packer.frameWidth),
+      lampImage,
+      crates,
+    };
   }
 
   /** Menyalakan atau mematikan gerak melayang zzz; hanya bertindak saat berubah. */

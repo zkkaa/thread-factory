@@ -2,12 +2,22 @@ import { describe, expect, it } from 'vitest';
 import { level1_4 } from '../../levels/module1/level-1-4';
 import { getLayout } from '../layouts';
 import { layout1_4 } from '../layouts/level-1-4.layout';
-import type { DeskLayout } from '../layouts/types';
+import type { DeskArt, DeskLayout } from '../layouts/types';
 import { validateLayout } from '../layouts/validate';
 import { validateDeskLayout } from '../layouts/validateDesk';
 
 function withChange(change: Partial<DeskLayout>): DeskLayout {
   return { ...layout1_4, ...change };
+}
+
+function artOf(): DeskArt {
+  const art = layout1_4.art;
+  if (art === undefined) throw new Error('layout1_4 harus punya art');
+  return art;
+}
+
+function withArt(change: Partial<DeskArt>): DeskLayout {
+  return withChange({ art: { ...artOf(), ...change } });
 }
 
 describe('layout meja Level 1-4 (T-092)', () => {
@@ -71,5 +81,98 @@ describe('layout meja Level 1-4 (T-092)', () => {
       level1_4,
     );
     expect(errors.join(' ')).toMatch(/meter baterai/);
+  });
+});
+
+describe('gambar meja Level 1-4 (U-078)', () => {
+  it('layout 1-4 memakai gambar dan sah', () => {
+    expect(layout1_4.art).toBeDefined();
+    expect(validateDeskLayout(withArt({}), level1_4)).toEqual([]);
+  });
+
+  it('tanpa gambar layout tetap sah (placeholder geometris)', () => {
+    const plain = withChange({ art: undefined });
+    expect(validateDeskLayout(plain, level1_4)).toEqual([]);
+  });
+
+  it('menolak jumlah slot peti yang tidak sama dengan target', () => {
+    const errors = validateDeskLayout(
+      withArt({ boxSlots: artOf().boxSlots.slice(0, 2) }),
+      level1_4,
+    );
+    expect(errors.join(' ')).toMatch(/slot peti kotak 2, target 3/);
+    const storage = validateDeskLayout(
+      withArt({ storageSlots: artOf().storageSlots.slice(0, 1) }),
+      level1_4,
+    );
+    expect(storage.join(' ')).toMatch(/slot peti penyimpanan 1, target 3/);
+  });
+
+  it('menolak slot peti di luar kotak atau tidak berurutan', () => {
+    const outside = validateDeskLayout(
+      withArt({
+        boxSlots: [
+          { x: 690, y: 346 },
+          { x: 690, y: 298 },
+          { x: 100, y: 250 },
+        ],
+      }),
+      level1_4,
+    );
+    expect(outside.join(' ')).toMatch(/slot peti kotak di luar kotak sinyal/);
+
+    const reversed = validateDeskLayout(
+      withArt({ boxSlots: [...artOf().boxSlots].reverse() }),
+      level1_4,
+    );
+    expect(reversed.join(' ')).toMatch(/berurut dari bawah ke atas/);
+
+    const storage = validateDeskLayout(
+      withArt({ storageSlots: [...artOf().storageSlots].reverse() }),
+      level1_4,
+    );
+    expect(storage.join(' ')).toMatch(/berurut dari kiri ke kanan/);
+  });
+
+  it('menolak gambar di luar area aman HUD', () => {
+    const errors = validateDeskLayout(
+      withArt({ storage: { x: 1200, y: 259 } }),
+      level1_4,
+    );
+    expect(errors.join(' ')).toMatch(/gambar penyimpanan di luar area aman HUD/);
+  });
+
+  it('menolak gambar yang menyentuh dok toolbox', () => {
+    const errors = validateDeskLayout(
+      withArt({ signalBox: { x: 606, y: 200 } }),
+      level1_4,
+    );
+    expect(errors.join(' ')).toMatch(/gambar kotak sinyal menyentuh dok toolbox/);
+  });
+
+  it('menolak gambar yang bertumpuk', () => {
+    const errors = validateDeskLayout(
+      withArt({ packer: { x: 700, y: 266 } }),
+      level1_4,
+    );
+    expect(errors.join(' ')).toMatch(
+      /gambar kotak sinyal dan gambar pengepak bertumpuk/,
+    );
+  });
+
+  it('menolak sabuk yang tidak membentang dari perakit sampai penyimpanan', () => {
+    const errors = validateDeskLayout(
+      withArt({ conveyor: { x: 350, y: 317, width: 400, height: 50 } }),
+      level1_4,
+    );
+    expect(errors.join(' ')).toMatch(/sabuk harus membentang/);
+  });
+
+  it('menolak lampu yang tidak berada di atas kotak sinyal', () => {
+    const errors = validateDeskLayout(
+      withChange({ lamp: { x: 900, y: 152 } }),
+      level1_4,
+    );
+    expect(errors.join(' ')).toMatch(/lampu sinyal harus berada di atas kotak/);
   });
 });

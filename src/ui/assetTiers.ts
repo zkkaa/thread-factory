@@ -45,6 +45,12 @@ export const TIER_BACKGROUND: readonly string[] = [
   'world/road-curve.png',
   'world/road-straight.png',
   'world/tiny-factory.png',
+  'world/arm-assembler-sheet.png',
+  'world/arm-packer-sheet.png',
+  'world/signal-box.png',
+  'world/signal-lamp-green.png',
+  'world/signal-lamp-red.png',
+  'world/storage-rack.png',
   // Popup hasil dan HUD
   'ui/ribbon-benar.png',
   'ui/ribbon-salah.png',

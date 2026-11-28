@@ -3,6 +3,8 @@ import type { SimulationController } from '../../controller/SimulationController
 import {
   ARENA_BACKGROUND,
   ASSET_BASE_PATH,
+  DESK_PICTURES,
+  DESK_STRIPS,
   HALL_ART,
   IMAGES,
   SHEETS,
@@ -23,8 +25,9 @@ export interface PreloaderData {
 /**
  * Memuat aset, lalu membesarkan tiap spritesheet dan gambar tunggal dengan
  * nearest-neighbor ke tekstur kanvas (tanpa pixelArt global: lihat
- * ARCHITECTURE bagian 15). Bila berkas gagal dimuat, game tetap jalan; tiap
- * view menggambar placeholder.
+ * ARCHITECTURE bagian 15). Aset Level 1-4 (lengan, kotak sinyal, lampu,
+ * penyimpanan) dimuat apa adanya karena dipasang pada skala 1:1. Bila berkas
+ * gagal dimuat, game tetap jalan; tiap view menggambar placeholder.
  */
 export class Preloader extends Scene {
   private controller: SimulationController | null = null;
@@ -43,13 +46,27 @@ export class Preloader extends Scene {
     for (const image of IMAGES) this.load.image(image.sourceKey, image.path);
     this.load.image(ARENA_BACKGROUND.key, ARENA_BACKGROUND.path);
     for (const art of Object.values(HALL_ART)) {
-    this.load.image(art.key, art.path);
+      this.load.image(art.key, art.path);
+    }
+    for (const strip of DESK_STRIPS) {
+      this.load.spritesheet(strip.key, strip.path, {
+        frameWidth: strip.frameWidth,
+        frameHeight: strip.frameHeight,
+      });
+    }
+    for (const picture of DESK_PICTURES) {
+      this.load.image(picture.key, picture.path);
     }
   }
 
   create(): void {
     for (const sheet of SHEETS) this.buildScaledSheet(sheet);
     for (const image of IMAGES) this.buildScaledImage(image);
+    for (const { key, path } of [...DESK_STRIPS, ...DESK_PICTURES]) {
+      if (!this.textures.exists(key)) {
+        console.warn(`Aset "${path}" gagal dimuat; memakai placeholder.`);
+      }
+    }
     this.scene.start('LevelScene', { controller: this.controller });
   }
 

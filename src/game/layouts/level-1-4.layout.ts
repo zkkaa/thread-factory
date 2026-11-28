@@ -2,21 +2,42 @@ import type { DeskLayout } from './types';
 
 /**
  * Meja barang Level 1-4 (kanvas 1280x720), semuanya di dalam HUD_SAFE
- * (theme.ts): perakit di kiri, meja barang di tengah, pengepak dan meter
- * baterainya di kanan, lampu sinyal di atas meja. Angka ini placeholder awal
- * dan akan disetel dari tangkapan layar; tes validasi menjaga zona, jarak,
- * dan batas HUD.
+ * (theme.ts) dan di atas dok toolbox (DOCK_ZONE): perakit di kiri, kotak
+ * sinyal (meja barang) di tengah dengan lampu di atasnya, pengepak dan meter
+ * baterainya di kanan, rak penyimpanan di ujung sabuk.
+ *
+ * Posisi gambar (`art`) adalah usulan awal dari mockup konsep, digeser agar
+ * masuk area aman HUD; setel dari tangkapan layar saat view bergambar
+ * dipasang. Zona (workZone, table, packZone) membungkus sprite masing-masing.
+ * Tes validasi menjaga zona, jarak, batas HUD, dan jumlah slot peti.
  */
 export const layout1_4: DeskLayout = {
   kind: 'desk',
   id: '1-4',
   assemblerId: 'A',
   packerId: 'P',
-  workZone: { x: 380, y: 220, width: 220, height: 260 },
-  table: { x: 660, y: 280, width: 220, height: 150 },
-  packZone: { x: 940, y: 220, width: 260, height: 260 },
-  assemblerSpot: { x: 490, y: 340 },
-  packerSpot: { x: 1070, y: 310 },
-  lamp: { x: 770, y: 250 },
-  battery: { x: 1070, y: 430 },
+  workZone: { x: 360, y: 230, width: 140, height: 170 },
+  table: { x: 600, y: 110, width: 180, height: 306 },
+  packZone: { x: 890, y: 240, width: 130, height: 240 },
+  assemblerSpot: { x: 430, y: 320 },
+  packerSpot: { x: 950, y: 320 },
+  lamp: { x: 690, y: 152 },
+  battery: { x: 950, y: 410 },
+  art: {
+    conveyor: { x: 350, y: 317, width: 720, height: 50 },
+    assembler: { x: 370, y: 252 },
+    signalBox: { x: 606, y: 168 },
+    packer: { x: 900, y: 266 },
+    storage: { x: 1070, y: 259 },
+    boxSlots: [
+      { x: 690, y: 346 },
+      { x: 690, y: 298 },
+      { x: 690, y: 250 },
+    ],
+    storageSlots: [
+      { x: 1110, y: 344 },
+      { x: 1150, y: 344 },
+      { x: 1190, y: 344 },
+    ],
+  },
 };

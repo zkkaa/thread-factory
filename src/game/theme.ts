@@ -563,3 +563,16 @@ export const HALL_DEBUG = {
   radius: 6,
   fontSize: '9px',
 } as const;
+
+/** Arena meja barang bergambar (Level 1-4, T-092). */
+export const DESK_ART_STYLE = {
+  conveyorFill: 0x2b364f,
+  conveyorStroke: 0x4b5b80,
+  conveyorStrokeWidth: 3,
+  /** Sisi ikon peti di kotak sinyal (piksel). */
+  crateSize: 32,
+  /** Jarak label lengan di atas sprite (piksel). */
+  armLabelGap: 6,
+  /** Jarak angka "barang: x / y" di bawah kotak sinyal (piksel). */
+  countGap: 8,
+} as const;

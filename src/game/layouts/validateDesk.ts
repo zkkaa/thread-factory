@@ -1,5 +1,6 @@
 import type { LevelDefinition } from '../../levels/types';
-import { ARENA, HALL, HUD_SAFE } from '../theme';
+import { DESK_ART } from '../assetManifest';
+import { ARENA, DOCK_ZONE, HALL, HUD_SAFE } from '../theme';
 import type { Point, Rect, DeskLayout } from './types';
 
 const rectInArena = (rect: Rect): boolean =>
@@ -95,6 +96,139 @@ export function validateDeskLayout(
   );
   if (gap < HALL.minSpotGap) {
     errors.push(`titik robot terlalu rapat (minimal ${HALL.minSpotGap} px)`);
+  }
+
+  const art = layout.art;
+  if (art !== undefined) {
+    const target = level.goal.target.value;
+
+    if (art.boxSlots.length !== target) {
+      errors.push(`slot peti kotak ${art.boxSlots.length}, target ${target}`);
+    }
+    if (art.storageSlots.length !== target) {
+      errors.push(
+        `slot peti penyimpanan ${art.storageSlots.length}, target ${target}`,
+      );
+    }
+
+    const signalRect: Rect = {
+      x: art.signalBox.x,
+      y: art.signalBox.y,
+      width: DESK_ART.signalBox.width,
+      height: DESK_ART.signalBox.height,
+    };
+    for (const slot of art.boxSlots) {
+      if (!inRect(slot, signalRect)) {
+        errors.push('slot peti kotak di luar kotak sinyal');
+      }
+    }
+    for (let i = 1; i < art.boxSlots.length; i += 1) {
+      const previous = art.boxSlots[i - 1];
+      const slot = art.boxSlots[i];
+      if (
+        previous !== undefined &&
+        slot !== undefined &&
+        slot.y >= previous.y
+      ) {
+        errors.push('slot peti kotak harus berurut dari bawah ke atas');
+      }
+    }
+
+    const storageRect: Rect = {
+      x: art.storage.x,
+      y: art.storage.y,
+      width: DESK_ART.storage.width,
+      height: DESK_ART.storage.height,
+    };
+    for (const slot of art.storageSlots) {
+      if (!inRect(slot, storageRect)) {
+        errors.push('slot peti penyimpanan di luar rak penyimpanan');
+      }
+    }
+    for (let i = 1; i < art.storageSlots.length; i += 1) {
+      const previous = art.storageSlots[i - 1];
+      const slot = art.storageSlots[i];
+      if (
+        previous !== undefined &&
+        slot !== undefined &&
+        slot.x <= previous.x
+      ) {
+        errors.push('slot peti penyimpanan harus berurut dari kiri ke kanan');
+      }
+    }
+
+    const pictures: [string, Rect][] = [
+      [
+        'perakit',
+        {
+          x: art.assembler.x,
+          y: art.assembler.y,
+          width: DESK_ART.assembler.frameWidth,
+          height: DESK_ART.assembler.frameHeight,
+        },
+      ],
+      [
+        'pengepak',
+        {
+          x: art.packer.x,
+          y: art.packer.y,
+          width: DESK_ART.packer.frameWidth,
+          height: DESK_ART.packer.frameHeight,
+        },
+      ],
+      [
+        'kotak sinyal',
+        {
+          x: art.signalBox.x,
+          y: art.signalBox.y,
+          width: DESK_ART.signalBox.width,
+          height: DESK_ART.signalBox.height,
+        },
+      ],
+      [
+        'penyimpanan',
+        {
+          x: art.storage.x,
+          y: art.storage.y,
+          width: DESK_ART.storage.width,
+          height: DESK_ART.storage.height,
+        },
+      ],
+    ];
+    for (const [name, rect] of pictures) {
+      if (!rectInSafe(rect)) {
+        errors.push(`gambar ${name} di luar area aman HUD`);
+      }
+    }
+
+    if (overlaps(signalRect, DOCK_ZONE)) {
+      errors.push('gambar kotak sinyal menyentuh dok toolbox');
+    }
+
+    const packerRect: Rect = {
+      x: art.packer.x,
+      y: art.packer.y,
+      width: DESK_ART.packer.frameWidth,
+      height: DESK_ART.packer.frameHeight,
+    };
+    if (overlaps(signalRect, packerRect)) {
+      errors.push('gambar kotak sinyal dan gambar pengepak bertumpuk');
+    }
+
+    const assemblerX = art.assembler.x;
+    const storageX = art.storage.x;
+    const conveyorEnd = art.conveyor.x + art.conveyor.width;
+    if (art.conveyor.x > assemblerX || conveyorEnd < storageX) {
+      errors.push('sabuk harus membentang dari perakit sampai penyimpanan');
+    }
+
+    const lampOnSignal =
+      layout.lamp.x >= signalRect.x &&
+      layout.lamp.x <= signalRect.x + signalRect.width &&
+      layout.lamp.y < signalRect.y;
+    if (!lampOnSignal) {
+      errors.push('lampu sinyal harus berada di atas kotak sinyal');
+    }
   }
 
   return errors;
