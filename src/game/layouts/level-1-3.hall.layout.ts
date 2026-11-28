@@ -51,15 +51,15 @@ export const hall1_3: HallLayout = {
   art: {
     column: { x: 331, y: 185, scale: 0.4255 },
     gate: {
-      x: 690,
-      y: 192,
-      scale: 0.502,
+      x: 712,
+      y: 215,
+      scale: 0.4,
       lamps: [
-        { x: 766, y: 241 },
-        { x: 800, y: 241 },
-        { x: 834, y: 241 },
+        { x: 773, y: 254 },
+        { x: 800, y: 254 },
+        { x: 827, y: 254 },
       ],
-      lampRadius: 11,
+      lampRadius: 9,
     },
     machineSize: 30,
     // Jalan pada gambar: sumbu tegak di kiri, dua lajur, belok di kanan, titik gabung.
