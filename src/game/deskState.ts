@@ -6,9 +6,13 @@ export type PackerMode =
   'sleeping' | 'spinning' | 'waiting' | 'preparing' | 'working' | 'done';
 
 export interface DeskState {
-  /** Nilai variabel target di meja (mis. jumlah barang). */
+  /** Nilai variabel kotak sinyal di meja (mis. jumlah barang). */
   items: number;
+  /** Kapasitas kotak sinyal. */
   target: number;
+  /** Barang yang sudah dikemas dan terkirim ke rak (0 bila tidak dilacak). */
+  shipped: number;
+  shippedTarget: number;
   /** Hijau bila Perakit sudah mengirim sinyal (COND_SIGNAL), bukan karena barang cukup. */
   lampGreen: boolean;
   lampLabel: string;
@@ -40,6 +44,7 @@ export function sawSignal(events: readonly SimEvent[]): boolean {
  * hanya membaca state thread, dan `signaled` (sinyal sudah dikirim) diberikan
  * pemanggil karena snapshot tidak menyimpannya. Mode 'spinning' baru terbaca
  * setelah ada tick pengecekan yang gagal (busyWaitTicks > 0).
+ * `shipped` (opsional) menyebut variabel dan target barang yang terkirim.
  */
 export function deriveDeskState(
   snapshot: Readonly<Snapshot>,
@@ -47,6 +52,7 @@ export function deriveDeskState(
   variable: string,
   target: number,
   signaled: boolean,
+  shipped?: { variable: string; target: number },
 ): DeskState {
   const packer = snapshot.threads.find((thread) => thread.id === packerId);
   if (packer === undefined) {
@@ -68,6 +74,9 @@ export function deriveDeskState(
   return {
     items,
     target,
+    shipped:
+      shipped === undefined ? 0 : (snapshot.sharedVars[shipped.variable] ?? 0),
+    shippedTarget: shipped?.target ?? 0,
     lampGreen: signaled,
     lampLabel: signaled
       ? 'LAMPU HIJAU (sinyal dikirim)'

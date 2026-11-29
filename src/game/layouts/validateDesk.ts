@@ -1,7 +1,10 @@
+import type { Instruction } from '../../engine/types';
 import type { LevelDefinition } from '../../levels/types';
 import { DESK_ART } from '../assetManifest';
-import { ARENA, DOCK_ZONE, HALL, HUD_SAFE } from '../theme';
+import { ARENA, DOCK_ZONE, HALL, HUD_SAFE, ROAD } from '../theme';
 import type { Point, Rect, DeskLayout } from './types';
+
+type SpinUntil = Extract<Instruction, { op: 'SPIN_UNTIL' }>;
 
 const rectInArena = (rect: Rect): boolean =>
   rect.x >= 0 &&
@@ -26,6 +29,18 @@ const overlaps = (a: Rect, b: Rect): boolean =>
   b.x < a.x + a.width &&
   a.y < b.y + b.height &&
   b.y < a.y + a.height;
+
+/**
+ * Kapasitas kotak sinyal: jumlah barang yang ditunggu pengepak (SPIN_UNTIL
+ * pertama). Bila pengepak tidak punya SPIN_UNTIL, dipakai target level.
+ */
+function boxCapacity(layout: DeskLayout, level: LevelDefinition): number {
+  const packer = level.threads.find((t) => t.id === layout.packerId);
+  const spin = packer?.program.find(
+    (ins): ins is SpinUntil => ins.op === 'SPIN_UNTIL',
+  );
+  return spin?.atLeast ?? level.goal.target.value;
+}
 
 /** Memeriksa layout meja terhadap level. Mengembalikan daftar masalah (kosong = sah). */
 export function validateDeskLayout(
@@ -101,9 +116,10 @@ export function validateDeskLayout(
   const art = layout.art;
   if (art !== undefined) {
     const target = level.goal.target.value;
+    const capacity = boxCapacity(layout, level);
 
-    if (art.boxSlots.length !== target) {
-      errors.push(`slot peti kotak ${art.boxSlots.length}, target ${target}`);
+    if (art.boxSlots.length !== capacity) {
+      errors.push(`slot peti kotak ${art.boxSlots.length}, target ${capacity}`);
     }
     if (art.storageSlots.length !== target) {
       errors.push(
@@ -176,24 +192,8 @@ export function validateDeskLayout(
           height: DESK_ART.packer.frameHeight,
         },
       ],
-      [
-        'kotak sinyal',
-        {
-          x: art.signalBox.x,
-          y: art.signalBox.y,
-          width: DESK_ART.signalBox.width,
-          height: DESK_ART.signalBox.height,
-        },
-      ],
-      [
-        'penyimpanan',
-        {
-          x: art.storage.x,
-          y: art.storage.y,
-          width: DESK_ART.storage.width,
-          height: DESK_ART.storage.height,
-        },
-      ],
+      ['kotak sinyal', signalRect],
+      ['penyimpanan', storageRect],
     ];
     for (const [name, rect] of pictures) {
       if (!rectInSafe(rect)) {
@@ -220,6 +220,14 @@ export function validateDeskLayout(
     const conveyorEnd = art.conveyor.x + art.conveyor.width;
     if (art.conveyor.x > assemblerX || conveyorEnd < storageX) {
       errors.push('sabuk harus membentang dari perakit sampai penyimpanan');
+    }
+    if (
+      art.conveyor.height !== ROAD.width ||
+      art.conveyor.width % ROAD.unit !== 0
+    ) {
+      errors.push(
+        `sabuk harus setinggi ${ROAD.width} px dan selebar kelipatan ${ROAD.unit} px`,
+      );
     }
 
     const lampOnSignal =

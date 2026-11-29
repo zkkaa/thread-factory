@@ -6,6 +6,9 @@ import type { DeskLayout } from './types';
  * sinyal (meja barang) di tengah dengan lampu di atasnya, pengepak dan meter
  * baterainya di kanan, rak penyimpanan di ujung sabuk.
  *
+ * Kotak sinyal berkapasitas 3 peti (boxSlots), diisi ulang tiap gelombang;
+ * rak penyimpanan menampung semua barang target (storageSlots, 9 peti).
+ *
  * Posisi gambar (`art`) adalah usulan awal dari mockup konsep, digeser agar
  * masuk area aman HUD; setel dari tangkapan layar saat view bergambar
  * dipasang. Zona (workZone, table, packZone) membungkus sprite masing-masing.
@@ -24,7 +27,7 @@ export const layout1_4: DeskLayout = {
   lamp: { x: 690, y: 152 },
   battery: { x: 950, y: 410 },
   art: {
-    conveyor: { x: 350, y: 317, width: 720, height: 50 },
+    conveyor: { x: 352, y: 310, width: 736, height: 64 },
     assembler: { x: 370, y: 252 },
     signalBox: { x: 606, y: 168 },
     packer: { x: 900, y: 266 },
@@ -35,9 +38,15 @@ export const layout1_4: DeskLayout = {
       { x: 690, y: 250 },
     ],
     storageSlots: [
-      { x: 1110, y: 344 },
-      { x: 1150, y: 344 },
-      { x: 1190, y: 344 },
+      { x: 1082, y: 344 },
+      { x: 1098, y: 344 },
+      { x: 1114, y: 344 },
+      { x: 1130, y: 344 },
+      { x: 1146, y: 344 },
+      { x: 1162, y: 344 },
+      { x: 1178, y: 344 },
+      { x: 1194, y: 344 },
+      { x: 1210, y: 344 },
     ],
   },
 };

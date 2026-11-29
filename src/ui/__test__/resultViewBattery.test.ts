@@ -4,7 +4,10 @@ import { evaluateLevel } from '../../controller/evaluateLevel';
 import { Engine } from '../../engine/engine';
 import type { PlacedConditionTool, PlacedTool } from '../../engine/tools';
 import { level1_3 } from '../../levels/module1/level-1-3';
-import { level1_4 } from '../../levels/module1/level-1-4';
+import {
+  LEVEL_1_4_ASSEMBLER_PROGRAM,
+  level1_4,
+} from '../../levels/module1/level-1-4';
 import { deriveResultView } from '../resultView';
 
 const LAMPU: PlacedConditionTool = {
@@ -13,7 +16,7 @@ const LAMPU: PlacedConditionTool = {
   cond: 'lampu',
   mutex: 'meja',
   waiter: { thread: 'P', index: 0 },
-  signaler: { thread: 'A', slot: 4 },
+  signaler: { thread: 'A', slot: LEVEL_1_4_ASSEMBLER_PROGRAM.length },
   spans: [],
 };
 

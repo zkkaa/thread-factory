@@ -8,22 +8,44 @@ import type { LevelDefinition } from '../types';
  */
 export const LEVEL_1_4_BUSY_WAIT_LIMIT = 10;
 
-/** Perakit: merakit satu kloter 3 barang, lalu menaruhnya di meja. */
-export const LEVEL_1_4_ASSEMBLER_PROGRAM: Instruction[] = [
+/** Kapasitas kotak sinyal: pengepak baru boleh bekerja saat isinya segini. */
+export const LEVEL_1_4_BOX_CAPACITY = 3;
+
+/** Jumlah gelombang (putaran program); total barang = gelombang x kapasitas. */
+export const LEVEL_1_4_WAVES = 3;
+
+/** Satu barang: dirakit lalu ditambahkan ke kotak sinyal (+1). */
+const ONE_ITEM: Instruction[] = [
   { op: 'WORK', ticks: 18 },
   { op: 'READ', from: 'barang', into: 'r' },
-  { op: 'COMPUTE', reg: 'r', add: 3 },
+  { op: 'COMPUTE', reg: 'r', add: 1 },
   { op: 'WRITE', reg: 'r', to: 'barang' },
 ];
 
 /**
- * Pengepak (program awal): menunggu sambil terus mengecek meja (busy waiting),
- * lalu mengepak. Lampu Sinyal (T-091) akan menggantinya dengan tidur.
+ * Perakit: satu putaran = satu gelombang = 3 barang. Panjang program 12, jadi
+ * slot sinyal yang benar adalah slot 12 (sesudah WRITE barang ketiga).
+ */
+export const LEVEL_1_4_ASSEMBLER_PROGRAM: Instruction[] = Array.from(
+  { length: LEVEL_1_4_BOX_CAPACITY },
+  () => ONE_ITEM,
+).flat();
+
+/**
+ * Pengepak (program awal): menunggu sambil terus mengecek kotak (busy
+ * waiting), lalu mengepak 3 barang dan mencatatnya di `terkirim`. Lampu Sinyal
+ * (T-091) mengganti SPIN_UNTIL dengan tidur. Register `n` berakhir bernilai
+ * (barang yang dilihat - 3); nilai negatif berarti pengepak bangun terlalu cepat.
  */
 export const LEVEL_1_4_PACKER_PROGRAM: Instruction[] = [
-  { op: 'SPIN_UNTIL', variable: 'barang', atLeast: 3 },
+  { op: 'SPIN_UNTIL', variable: 'barang', atLeast: LEVEL_1_4_BOX_CAPACITY },
   { op: 'READ', from: 'barang', into: 'n' },
   { op: 'WORK', ticks: 3 },
+  { op: 'COMPUTE', reg: 'n', add: -LEVEL_1_4_BOX_CAPACITY },
+  { op: 'WRITE', reg: 'n', to: 'barang' },
+  { op: 'READ', from: 'terkirim', into: 't' },
+  { op: 'COMPUTE', reg: 't', add: LEVEL_1_4_BOX_CAPACITY },
+  { op: 'WRITE', reg: 't', to: 'terkirim' },
 ];
 
 export const LEVEL_1_4_THREADS: ThreadDef[] = [
@@ -31,23 +53,25 @@ export const LEVEL_1_4_THREADS: ThreadDef[] = [
     id: 'A',
     label: 'Perakit',
     program: LEVEL_1_4_ASSEMBLER_PROGRAM.map((ins) => ({ ...ins })),
-    repeat: 1,
+    repeat: LEVEL_1_4_WAVES,
   },
   {
     id: 'P',
     label: 'Pengepak',
     program: LEVEL_1_4_PACKER_PROGRAM.map((ins) => ({ ...ins })),
-    repeat: 1,
+    repeat: LEVEL_1_4_WAVES,
   },
 ];
 
+const TOTAL_ITEMS = LEVEL_1_4_BOX_CAPACITY * LEVEL_1_4_WAVES;
+
 /**
- * Level 1-4 (Lampu Sinyal): pengepak baru boleh bekerja setelah ada minimal
- * 3 barang di meja. Tanpa sinyal, ia terus mengecek (busy waiting): core
- * terpakai sia-sia dan baterainya terkuras. Dengan Lampu Sinyal (condition
- * variable) ia tidur sampai dibangunkan.
- * `cores: 2` agar perakit dan pengepak berjalan bersamaan; dengan satu core,
- * pengecekan pengepak akan memperlambat perakit dan sinyal bisa terlambat.
+ * Level 1-4 (Lampu Sinyal): kotak sinyal berkapasitas 3, diisi tiga gelombang.
+ * Pengepak baru boleh bekerja setelah kotak berisi 3 barang. Tanpa sinyal, ia
+ * terus mengecek (busy waiting): core terpakai sia-sia dan baterainya terkuras.
+ * Dengan Lampu Sinyal (condition variable) ia tidur sampai dibangunkan, dan
+ * sinyal yang sama dipakai ulang di tiap gelombang.
+ * `cores: 2` agar perakit dan pengepak berjalan bersamaan.
  */
 export const level1_4: LevelDefinition = {
   id: '1-4',
@@ -57,31 +81,33 @@ export const level1_4: LevelDefinition = {
     {
       mood: 'netral',
       text:
-        'Sekarang bagian pengepakan. Perakit menaruh 3 barang di meja, ' +
-        'pengepak baru boleh mulai setelah ketiganya ada.',
+        'Sekarang bagian pengepakan. Kotak sinyal memuat 3 barang. Perakit ' +
+        'mengisinya sampai penuh, lalu pengepak mengangkut ketiganya. ' +
+        'Ada 3 gelombang, jadi 9 barang.',
     },
     {
       mood: 'sedih',
       text:
-        'Tanpa pengaman, pengepak terus bertanya, "Sudah ada belum?" ' +
+        'Tanpa pengaman, pengepak terus bertanya, "Sudah penuh belum?" ' +
         'Itu busy waiting: sia-sia dan baterai terkuras. Batasnya 10 tick.',
     },
     {
       mood: 'senang',
       text:
         'Alatmu Lampu Sinyal: pengepak tidur, perakit menyalakan lampu ' +
-        'setelah barang ketiga siap. Tentukan di mana lampunya menyala.',
+        'setelah barang ketiga siap, di setiap gelombang. Tentukan di mana ' +
+        'lampunya menyala.',
     },
   ],
 
   hints: [
     'Lihat meter baterai pengepak. Apa yang dia lakukan selama menunggu barang?',
-    'Terus-menerus mengecek meja disebut busy waiting: tenaga terpakai padahal ' +
+    'Terus-menerus mengecek kotak disebut busy waiting: tenaga terpakai padahal ' +
       'belum ada yang bisa dikerjakan. Dengan Lampu Sinyal, pengepak bisa tidur ' +
       'sampai dibangunkan.',
     'Pasang Lampu Sinyal di robot perakit, tepat sesudah barang ketiga ditulis ' +
-      'ke meja. Kalau lampu menyala terlalu awal, pengepak bangun padahal barang ' +
-      'belum cukup.',
+      'ke kotak (paling akhir program). Kalau lampu menyala terlalu awal, ' +
+      'pengepak bangun padahal barang belum cukup.',
   ],
 
   concepts: ['Condition variable', 'Menunggu dengan tidur vs busy waiting'],
@@ -89,14 +115,15 @@ export const level1_4: LevelDefinition = {
   explanation: {
     pass:
       'Robot pengepak menunggu menggunakan Lampu Sinyal (condition variable), ' +
-      'sehingga tidak perlu terus-menerus mengecek meja dan menggunakan core. ' +
+      'sehingga tidak perlu terus-menerus mengecek kotak dan menggunakan core. ' +
       'Saat menunggu, robot melepas Pintu Mutex. Ketika bangun, robot mengambil ' +
       'mutex kembali sebelum memeriksa jumlah barang. Condition variable tidak ' +
       'menggantikan mutex. Sinyal hanya membangunkan robot yang menunggu, ' +
-      'sedangkan jumlah barang tetap harus diperiksa kembali.',
+      'sedangkan jumlah barang tetap harus diperiksa kembali. Sinyal yang sama ' +
+      'dipakai berulang di tiap gelombang.',
 
     fail:
-      'Tanpa menggunakan Lampu Sinyal, robot pengepak akan terus mengecek meja ' +
+      'Tanpa menggunakan Lampu Sinyal, robot pengepak akan terus mengecek kotak ' +
       'meskipun barang belum cukup. Hal ini membuat core terpakai sia-sia ' +
       '(busy waiting). Jika sinyal dikirim sebelum barang mencapai 3, robot ' +
       'pengepak bisa bangun terlalu cepat. Gunakan condition variable bersama ' +
@@ -108,7 +135,7 @@ export const level1_4: LevelDefinition = {
   },
   layoutId: '1-4',
   threads: LEVEL_1_4_THREADS,
-  sharedVars: { barang: 0 },
+  sharedVars: { barang: 0, terkirim: 0 },
   resources: [
     { kind: 'mutex', id: 'meja', label: 'Kunci Meja' },
     { kind: 'condition', id: 'lampu', mutex: 'meja', label: 'Lampu Sinyal' },
@@ -116,42 +143,49 @@ export const level1_4: LevelDefinition = {
   availableTools: ['condition'],
   scheduler: { kind: 'random', cores: 2 },
   tutorialSeed: 10,
-  maxTicks: 200,
+  maxTicks: 500,
   goal: {
-    target: { variable: 'barang', value: 3 },
+    target: { variable: 'terkirim', value: TOTAL_ITEMS },
     invariant: (snap) => {
-      const barang = snap.sharedVars['barang'];
-      if (barang !== 3) {
+      const terkirim = snap.sharedVars['terkirim'];
+      if (terkirim !== TOTAL_ITEMS) {
         return {
           ok: false,
-          message: `Barang di meja ${barang}, seharusnya 3.`,
+          message: `Terkirim ${terkirim}, seharusnya ${TOTAL_ITEMS}.`,
         };
       }
-      const seen = snap.threads.find((t) => t.id === 'P')?.registers['n'];
-      if (seen === undefined || seen < 3) {
+      const barang = snap.sharedVars['barang'];
+      if (barang !== 0) {
+        return {
+          ok: false,
+          message: `Sisa barang di kotak ${barang}, seharusnya 0.`,
+        };
+      }
+      const left = snap.threads.find((t) => t.id === 'P')?.registers['n'];
+      if (left === undefined || left < 0) {
         return {
           ok: false,
           message:
-            `Pengepak bangun saat barang baru ${seen ?? 0}, padahal ia ` +
-            'butuh 3. Lampu harus menyala SESUDAH barang cukup.',
+            'Pengepak bangun saat barang belum cukup 3. Lampu harus menyala ' +
+            'SESUDAH barang cukup.',
         };
       }
       if (snap.busyWaitTicks > LEVEL_1_4_BUSY_WAIT_LIMIT) {
         return {
           ok: false,
           message:
-            `Pengepak mengecek meja ${snap.busyWaitTicks} kali sia-sia ` +
+            `Pengepak mengecek kotak ${snap.busyWaitTicks} kali sia-sia ` +
             '(busy waiting) dan baterainya terkuras.',
         };
       }
       return {
         ok: true,
-        message: 'Barang lengkap dan baterai Pengepak tetap hemat.',
+        message: 'Semua barang terkirim dan baterai Pengepak tetap hemat.',
       };
     },
-    // Hitungan tangan pada seed 10 (belum diukur; sesuaikan bila tes gagal):
-    //   tanpa alat (SPIN_UNTIL): tick 24 sampai 25, busy waiting 20 sampai 21 -> gagal
-    //   dengan Lampu Sinyal: tick 28, total tunggu 22, busy waiting 0 -> 3 bintang
-    stars: { fast: 45, lowWait: 45 },
+    // PERKIRAAN TANGAN (belum diukur; ukur lalu ganti): perakit 3 x (3 x 21 + 3)
+    // = sekitar 198 tick ditambah ekor pengepak, jadi sekitar 210 tick dengan
+    // Lampu Sinyal. Total tunggu pengepak sekitar 175.
+    stars: { fast: 260, lowWait: 260 },
   },
 };

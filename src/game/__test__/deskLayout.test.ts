@@ -95,7 +95,8 @@ describe('gambar meja Level 1-4 (U-078)', () => {
     expect(validateDeskLayout(plain, level1_4)).toEqual([]);
   });
 
-  it('menolak jumlah slot peti yang tidak sama dengan target', () => {
+    it('menolak jumlah slot peti yang tidak sesuai kapasitas kotak dan target', () => {
+    // Kotak sinyal mengikuti kapasitas 3; rak penyimpanan mengikuti target 9.
     const errors = validateDeskLayout(
       withArt({ boxSlots: artOf().boxSlots.slice(0, 2) }),
       level1_4,
@@ -105,7 +106,7 @@ describe('gambar meja Level 1-4 (U-078)', () => {
       withArt({ storageSlots: artOf().storageSlots.slice(0, 1) }),
       level1_4,
     );
-    expect(storage.join(' ')).toMatch(/slot peti penyimpanan 1, target 3/);
+    expect(storage.join(' ')).toMatch(/slot peti penyimpanan 1, target 9/);
   });
 
   it('menolak slot peti di luar kotak atau tidak berurutan', () => {

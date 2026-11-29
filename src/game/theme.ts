@@ -576,3 +576,28 @@ export const DESK_ART_STYLE = {
   /** Jarak angka "barang: x / y" di bawah kotak sinyal (piksel). */
   countGap: 8,
 } as const;
+
+/**
+ * Aliran peti Level 1-4 (T-092). Durasi dalam ms pada kecepatan 1x; arena
+ * mengalikannya dengan 1 / kecepatan. Inset menggeser titik awal dan titik
+ * ambil dari tepi sprite; setel dari tangkapan layar bila peti tampak meleset.
+ */
+export const DESK_FLOW = {
+  crateSize: 32,
+  /** Ukuran peti saat tersimpan di rak (9 peti satu baris). */
+  storageCrateSize: 14,
+  enterMs: 900,
+  dropMs: 250,
+  toPackerMs: 600,
+  staggerMs: 350,
+  toStorageMs: 600,
+  /** Peti diam di rak sebentar sebelum memudar. */
+  holdMs: 500,
+  fadeMs: 500,
+  /** Tumpukan peti yang menunggu di lengan pengepak (piksel ke atas). */
+  carriedStep: 8,
+  /** Titik muncul: dari tepi kanan sprite perakit ke kiri. */
+  spawnInset: 20,
+  /** Titik ambil: dari tepi kiri sprite pengepak ke kanan. */
+  pickupInset: 4,
+} as const;

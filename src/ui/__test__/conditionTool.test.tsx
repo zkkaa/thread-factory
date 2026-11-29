@@ -2,7 +2,10 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { SimulationController } from '../../controller/SimulationController';
 import { level1_3 } from '../../levels/module1/level-1-3';
-import { level1_4 } from '../../levels/module1/level-1-4';
+import {
+  LEVEL_1_4_ASSEMBLER_PROGRAM,
+  level1_4,
+} from '../../levels/module1/level-1-4';
 import { ConditionToolbox } from '../components/hud/ConditionToolbox';
 import {
   buildConditionTool,
@@ -12,6 +15,9 @@ import {
 } from '../conditionTool';
 import { replaceTool } from '../toolSpans';
 
+/** Slot sesudah barang ketiga: paling akhir program perakit. */
+const LAST_SLOT = LEVEL_1_4_ASSEMBLER_PROGRAM.length;
+
 describe('conditionTool (T-091)', () => {
   it('membaca penunggu dan pemberi sinyal dari data level 1-4', () => {
     const setup = findConditionSetup(level1_4);
@@ -20,7 +26,7 @@ describe('conditionTool (T-091)', () => {
       mutexId: 'meja',
       waiter: { thread: 'P', index: 0 },
       signalerId: 'A',
-      signalerOps: ['WORK', 'READ', 'COMPUTE', 'WRITE'],
+      signalerOps: LEVEL_1_4_ASSEMBLER_PROGRAM.map((ins) => ins.op),
     });
   });
 
@@ -32,9 +38,9 @@ describe('conditionTool (T-091)', () => {
     const setup = findConditionSetup(level1_4);
     if (setup === null) throw new Error('setup null');
     expect(buildConditionTool(setup, null)).toBeNull();
-    const tool = buildConditionTool(setup, 4);
+    const tool = buildConditionTool(setup, LAST_SLOT);
     expect(tool?.id).toBe(conditionToolId('lampu'));
-    expect(readConditionSlot(tool)).toBe(4);
+    expect(readConditionSlot(tool)).toBe(LAST_SLOT);
     expect(readConditionSlot(null)).toBeNull();
   });
 });
@@ -54,7 +60,9 @@ describe('ConditionToolbox (T-091)', () => {
         state={controller.getState()}
       />,
     );
-    expect(html).toMatch(/aria-label="Slot 4, sesudah WRITE"/);
+    expect(html).toMatch(
+      new RegExp(`aria-label="Slot ${LAST_SLOT}, sesudah WRITE"`),
+    );
     expect(html).toMatch(/belum dipasang/);
     expect(html).not.toMatch(/Alat terkunci/);
   });
@@ -66,7 +74,7 @@ describe('ConditionToolbox (T-091)', () => {
     const error = replaceTool(
       controller,
       conditionToolId('lampu'),
-      buildConditionTool(setup, 4),
+      buildConditionTool(setup, LAST_SLOT),
     );
     expect(error).toBeNull();
     const html = renderToStaticMarkup(
@@ -75,7 +83,7 @@ describe('ConditionToolbox (T-091)', () => {
         state={controller.getState()}
       />,
     );
-    expect(html).toMatch(/lampu dinyalakan di slot 4/);
+    expect(html).toMatch(new RegExp(`lampu dinyalakan di slot ${LAST_SLOT}`));
     expect(html).toMatch(/lampu dinyalakan di sini/);
   });
 
