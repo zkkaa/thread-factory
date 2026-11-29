@@ -5,6 +5,7 @@ import { Engine } from '../../../engine/engine';
 import type { PlacedConditionTool, PlacedTool } from '../../../engine/tools';
 import {
   LEVEL_1_4_ASSEMBLER_PROGRAM,
+  LEVEL_1_4_BATTERY_TICKS,
   LEVEL_1_4_BOX_CAPACITY,
   LEVEL_1_4_WAVES,
   level1_4,
@@ -52,13 +53,15 @@ describe('Level 1-4: Lampu Sinyal (T-091)', () => {
     expect(explanation).toContain('busy waiting');
   });
 
-  it('tanpa alat: pengepak busy waiting dan level gagal pada seed tutorial', () => {
+    it('tanpa alat: baterai pengepak habis, simulasi berhenti, level gagal', () => {
     const snap = run([]);
     const result = evaluateLevel(level1_4, snap);
-    expect(snap.threads.every((t) => t.state === 'TERMINATED')).toBe(true);
-    expect(snap.sharedVars['terkirim']).toBe(9);
-    expect(snap.busyWaitTicks).toBeGreaterThan(20);
+    expect(snap.batteryDepleted).toBe('P');
+    expect(snap.busyWaitTicks).toBe(LEVEL_1_4_BATTERY_TICKS);
+    expect(snap.threads.every((t) => t.state === 'TERMINATED')).toBe(false);
+    expect(snap.sharedVars['terkirim']).toBeLessThan(9);
     expect(result.ok).toBe(false);
+    expect(result.message).toMatch(/Baterai Pengepak habis/);
     expect(result.stars).toBe(0);
   });
 

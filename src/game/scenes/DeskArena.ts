@@ -41,6 +41,7 @@ export class DeskArena {
   private readonly rounds: Readonly<Record<string, number>>;
   private counts: CrateCounts;
   private signaled = false;
+  private readonly batteryTicks: number | undefined;
 
   constructor(
     private readonly scene: Scene,
@@ -56,6 +57,7 @@ export class DeskArena {
     this.rounds = Object.fromEntries(
       level.threads.map((def) => [def.id, def.repeat ?? 1]),
     );
+    this.batteryTicks = level.batteryTicks;
     this.view = new DeskView(scene, layout);
     this.assemblerIndex = this.indexOf(snapshot, layout.assemblerId);
     this.packerIndex = this.indexOf(snapshot, layout.packerId);
@@ -76,9 +78,14 @@ export class DeskArena {
     this.packer = this.view.usesArt
       ? null
       : make(this.packerIndex, layout.packerSpot);
-    this.crates =
-      this.view.usesArt && layout.art !== undefined
-        ? new CrateLayer(scene, layout.art, deskFlowPoints(layout.art))
+        this.crates =
+          this.view.usesArt && layout.art !== undefined
+        ? new CrateLayer(
+            scene,
+            layout.art,
+            deskFlowPoints(layout.art),
+            (ms) => this.view.playAssemblerArm(ms),
+          )
         : null;
     this.battery = new BatteryMeter(
       scene,
@@ -116,15 +123,12 @@ export class DeskArena {
       this.box.capacity,
       this.signaled,
       this.shipped,
+      this.batteryTicks,
     );
-    const arms =
+        const arms =
       this.view.usesArt && assembler !== undefined && packer !== undefined
         ? {
-            assembler: this.pose(
-              assembler,
-              snapshot.tick,
-              DESK_ART.assembler.frames,
-            ),
+            assembler: { label: this.pose(assembler, snapshot.tick, 1).label },
             packer: this.pose(packer, snapshot.tick, DESK_ART.packer.frames),
           }
         : undefined;

@@ -7,6 +7,8 @@ import type { LevelDefinition } from '../types';
  * setengah terkuras.
  */
 export const LEVEL_1_4_BUSY_WAIT_LIMIT = 10;
+/** Kapasitas baterai pengepak: setelah segini tick busy waiting, ia mati dan pabrik berhenti. */
+export const LEVEL_1_4_BATTERY_TICKS = 40;
 
 /** Kapasitas kotak sinyal: pengepak baru boleh bekerja saat isinya segini. */
 export const LEVEL_1_4_BOX_CAPACITY = 3;
@@ -89,7 +91,8 @@ export const level1_4: LevelDefinition = {
       mood: 'sedih',
       text:
         'Tanpa pengaman, pengepak terus bertanya, "Sudah penuh belum?" ' +
-        'Itu busy waiting: sia-sia dan baterai terkuras. Batasnya 10 tick.',
+        'Itu busy waiting: sia-sia dan baterai terkuras. Batasnya 10 tick; ' +
+        'kalau baterai habis (40 tick), pengepak mati dan pabrik berhenti.',
     },
     {
       mood: 'senang',
@@ -144,6 +147,7 @@ export const level1_4: LevelDefinition = {
   scheduler: { kind: 'random', cores: 2 },
   tutorialSeed: 10,
   maxTicks: 500,
+  batteryTicks: LEVEL_1_4_BATTERY_TICKS,
   goal: {
     target: { variable: 'terkirim', value: TOTAL_ITEMS },
     invariant: (snap) => {

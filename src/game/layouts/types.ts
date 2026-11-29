@@ -203,6 +203,10 @@ export interface DeskArt {
    * barang target.
    */
   storageSlots: Point[];
+    /** Terowongan di ujung kiri sabuk (sudut kiri atas); sumber peti. */
+  tunnel?: Point;
+  /** Skala kotak sinyal (bawaan 1). Slot peti memakai koordinat sesudah skala. */
+  signalBoxScale?: number;
 }
 
 /**

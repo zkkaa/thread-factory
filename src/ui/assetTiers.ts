@@ -48,6 +48,7 @@ export const TIER_BACKGROUND: readonly string[] = [
   'world/arm-assembler-sheet.png',
   'world/arm-packer-sheet.png',
   'world/signal-box.png',
+  'world/tunnel.png',
   'world/signal-lamp-green.png',
   'world/signal-lamp-red.png',
   'world/storage-rack.png',

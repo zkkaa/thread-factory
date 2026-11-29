@@ -3,8 +3,7 @@ import type { SimEvent, Snapshot } from '../engine/types';
 
 /** Keadaan pengepak yang perlu ditampilkan; semuanya diturunkan dari snapshot. */
 export type PackerMode =
-  'sleeping' | 'spinning' | 'waiting' | 'preparing' | 'working' | 'done';
-
+  'sleeping' | 'spinning' | 'waiting' | 'preparing' | 'working' | 'done' | 'dead';
 export interface DeskState {
   /** Nilai variabel kotak sinyal di meja (mis. jumlah barang). */
   items: number;
@@ -29,6 +28,7 @@ const MODE_LABEL: Record<PackerMode, string> = {
   preparing: 'Bersiap',
   working: 'Bekerja (mengepak)',
   done: 'Selesai',
+  dead: 'Baterai habis (mati)',
 };
 
 /** True bila di antara `events` ada eksekusi COND_SIGNAL (lampu dinyalakan). */
@@ -53,6 +53,7 @@ export function deriveDeskState(
   target: number,
   signaled: boolean,
   shipped?: { variable: string; target: number },
+  batteryTicks?: number,
 ): DeskState {
   const packer = snapshot.threads.find((thread) => thread.id === packerId);
   if (packer === undefined) {
@@ -60,7 +61,9 @@ export function deriveDeskState(
   }
   const items = snapshot.sharedVars[variable] ?? 0;
   let packerMode: PackerMode;
-  if (packer.state === 'TERMINATED') {
+  if (snapshot.batteryDepleted === packerId) {
+    packerMode = 'dead';
+  } else if (packer.state === 'TERMINATED') {
     packerMode = 'done';
   } else if (packer.state === 'WAITING') {
     packerMode = packer.waitingOn?.startsWith('cond:') ? 'sleeping' : 'waiting';
@@ -83,6 +86,6 @@ export function deriveDeskState(
       : 'LAMPU MERAH (belum ada sinyal)',
     packerMode,
     modeLabel: MODE_LABEL[packerMode],
-    battery: batteryLevel(packer.busyWaitTicks),
+    battery: batteryLevel(packer.busyWaitTicks, batteryTicks),
   };
 }

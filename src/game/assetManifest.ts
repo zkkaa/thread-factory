@@ -64,6 +64,7 @@ export const DESK_ART: {
   lampRed: PictureSpec;
   lampGreen: PictureSpec;
   storage: PictureSpec;
+  tunnel: PictureSpec;
 } = {
   assembler: {
     key: 'desk-assembler',
@@ -103,6 +104,12 @@ export const DESK_ART: {
     width: 161,
     height: 136,
   },
+    tunnel: {
+    key: 'desk-tunnel',
+    path: 'world/tunnel.png',
+    width: 130,
+    height: 96,
+  },
 };
 
 /** Spritesheet lengan Level 1-4 yang dimuat Preloader. */
@@ -117,8 +124,15 @@ export const DESK_PICTURES: readonly PictureSpec[] = [
   DESK_ART.lampRed,
   DESK_ART.lampGreen,
   DESK_ART.storage,
+  DESK_ART.tunnel,
 ];
-
+/** Ukuran kotak sinyal setelah diskala (skala bawaan 1). */
+export function scaledSignalBox(scale = 1): { width: number; height: number } {
+  return {
+    width: DESK_ART.signalBox.width * scale,
+    height: DESK_ART.signalBox.height * scale,
+  };
+}
 /** Semua spritesheet yang dimuat Preloader. */
 export const SHEETS: readonly SheetSpec[] = [TINY_FACTORY];
 

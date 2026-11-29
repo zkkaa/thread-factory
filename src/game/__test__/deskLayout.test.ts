@@ -145,7 +145,7 @@ describe('gambar meja Level 1-4 (U-078)', () => {
 
   it('menolak gambar yang menyentuh dok toolbox', () => {
     const errors = validateDeskLayout(
-      withArt({ signalBox: { x: 606, y: 200 } }),
+      withArt({ signalBox: { x: 770, y: 500 } }),
       level1_4,
     );
     expect(errors.join(' ')).toMatch(/gambar kotak sinyal menyentuh dok toolbox/);
@@ -175,5 +175,12 @@ describe('gambar meja Level 1-4 (U-078)', () => {
       level1_4,
     );
     expect(errors.join(' ')).toMatch(/lampu sinyal harus berada di atas kotak/);
+  });
+    it('menolak terowongan yang tidak di ujung kiri sabuk', () => {
+    const errors = validateDeskLayout(
+      withArt({ tunnel: { x: 600, y: 294 } }),
+      level1_4,
+    );
+    expect(errors.join(' ')).toMatch(/terowongan/);
   });
 });

@@ -1,5 +1,9 @@
 import { GameObjects, Scene } from 'phaser';
-import { DESK_ART, ROAD_STRAIGHT } from '../assetManifest';
+import {
+  DESK_ART,
+  ROAD_STRAIGHT,
+  scaledSignalBox,
+} from '../assetManifest';
 import type { ArmPose } from '../armFrames';
 import type { DeskState } from '../deskState';
 import type { DeskArt, DeskLayout, Rect } from '../layouts/types';
@@ -14,9 +18,9 @@ import {
   TEXT_STYLE,
 } from '../theme';
 
-/** Pose kedua lengan pada satu pembaruan (hanya dipakai mode bergambar). */
+/** Lengan perakit digerakkan peti (playAssemblerArm), jadi hanya labelnya yang diberikan. */
 export interface DeskArms {
-  assembler: ArmPose;
+  assembler: Pick<ArmPose, 'label'>;
   packer: ArmPose;
 }
 
@@ -35,9 +39,10 @@ interface PlainParts {
 
 /**
  * Bagian tetap arena meja barang. Mode bergambar (layout.art ada dan semua
- * tekstur termuat): sabuk dari ubin road-straight, lengan, kotak sinyal, rak,
- * lampu bergambar. Mode placeholder: zona persegi dan lingkaran lampu. Peti
- * digambar CrateLayer, bukan view ini. Warna lampu selalu disertai label teks.
+ * tekstur termuat): sabuk dari ubin road-straight, terowongan, lengan, kotak
+ * sinyal berskala, rak, lampu bergambar. Mode placeholder: zona persegi dan
+ * lingkaran lampu. Peti digambar CrateLayer. Warna lampu selalu disertai
+ * label teks.
  */
 export class DeskView {
   /** True bila yang tampil adalah mode bergambar. */
@@ -51,12 +56,13 @@ export class DeskView {
   private readonly mode: GameObjects.Text;
   private readonly art: ArtParts | null;
   private readonly plain: PlainParts | null;
+  private armTween: Phaser.Tweens.Tween | null = null;
   private floating = false;
 
   constructor(scene: Scene, layout: DeskLayout) {
     this.scene = scene;
     const art = layout.art;
-    this.usesArt = art !== undefined && DeskView.texturesReady(scene);
+    this.usesArt = art !== undefined && DeskView.texturesReady(scene, art);
 
     const { table } = layout;
     if (art !== undefined && this.usesArt) {
@@ -68,7 +74,7 @@ export class DeskView {
             table.x + table.width / 2,
             table.y + table.height + DESK_ART_STYLE.countGap,
             '',
-            { ...TEXT_STYLE, fontSize: DESK.countFontSize },
+            { ...TEXT_STYLE, fontSize: DESK_ART_STYLE.countFontSize },
           )
           .setOrigin(0.5, 0)
           .setDepth(DEPTH.slot),
@@ -145,15 +151,17 @@ export class DeskView {
   }
 
   /** Semua tekstur Level 1-4 sudah termuat (kalau tidak, pakai placeholder). */
-  private static texturesReady(scene: Scene): boolean {
-    return [
+  private static texturesReady(scene: Scene, art: DeskArt): boolean {
+    const keys = [
       DESK_ART.assembler.key,
       DESK_ART.packer.key,
       DESK_ART.signalBox.key,
       DESK_ART.lampRed.key,
       DESK_ART.lampGreen.key,
       DESK_ART.storage.key,
-    ].every((key) => scene.textures.exists(key));
+    ];
+    if (art.tunnel !== undefined) keys.push(DESK_ART.tunnel.key);
+    return keys.every((key) => scene.textures.exists(key));
   }
 
   update(state: DeskState, arms?: DeskArms): void {
@@ -170,7 +178,6 @@ export class DeskView {
         state.lampGreen ? DESK_ART.lampGreen.key : DESK_ART.lampRed.key,
       );
       if (arms !== undefined) {
-        this.art.assembler.setFrame(arms.assembler.frame);
         this.art.packer.setFrame(arms.packer.frame);
         this.art.assemblerLabel.setText(arms.assembler.label);
         this.art.packerLabel.setText(arms.packer.label);
@@ -188,13 +195,33 @@ export class DeskView {
     this.mode.setText(state.modeLabel);
   }
 
+  /** Memutar satu siklus gerak lengan perakit (dipanggil saat peti tiba di capit). */
+  playAssemblerArm(durationMs: number): void {
+    if (this.art === null) return;
+    if (this.scene.registry.get(REDUCE_MOTION_KEY) === true) return;
+    const sprite = this.art.assembler;
+    const last = DESK_ART.assembler.frames - 1;
+    this.armTween?.stop();
+    this.armTween = this.scene.tweens.addCounter({
+      from: 1,
+      to: last + 0.99,
+      duration: Math.max(durationMs, 1),
+      onUpdate: (tween) => {
+        sprite.setFrame(Math.min(last, Math.floor(tween.getValue() ?? 1)));
+      },
+      onComplete: () => sprite.setFrame(0),
+    });
+  }
+
   destroy(): void {
+    this.armTween?.stop();
+    this.armTween = null;
     this.scene.tweens.killTweensOf(this.zzz);
     for (const object of this.objects) object.destroy();
     this.objects.length = 0;
   }
 
-  /** Membangun sabuk, sprite, label lengan, dan lampu (mode bergambar). */
+  /** Membangun sabuk, terowongan, sprite, label lengan, dan lampu (mode bergambar). */
   private buildArt(scene: Scene, layout: DeskLayout, art: DeskArt): ArtParts {
     const { conveyor } = art;
     if (scene.textures.exists(ROAD_STRAIGHT.key)) {
@@ -240,7 +267,9 @@ export class DeskView {
           .setDepth(DEPTH.slot),
       );
     picture(DESK_ART.storage.key, art.storage);
-    picture(DESK_ART.signalBox.key, art.signalBox);
+    if (art.tunnel !== undefined) picture(DESK_ART.tunnel.key, art.tunnel);
+    const boxScale = art.signalBoxScale ?? 1;
+    picture(DESK_ART.signalBox.key, art.signalBox).setScale(boxScale);
     const assembler = picture(DESK_ART.assembler.key, art.assembler, 0);
     const packer = picture(DESK_ART.packer.key, art.packer, 0);
 
@@ -275,6 +304,8 @@ export class DeskView {
         .setOrigin(0.5, 0)
         .setDepth(DEPTH.robotLabel),
     );
+    // Dipakai view lain bila perlu; ukuran sesudah skala ikut layout.
+    void scaledSignalBox(boxScale);
 
     return {
       assembler,

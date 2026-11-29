@@ -52,10 +52,19 @@ describe('deriveDeskState (T-092)', () => {
     expect(state.battery).toBe(1);
   });
 
-  it('tanpa alat: pengepak mengecek terus dan baterai menurun', () => {
-    const state = derive(runTo([], 10));
-    expect(state.packerMode).toBe('spinning');
-    expect(state.battery).toBeLessThan(1);
+    it('tanpa alat sampai selesai: pengepak mati kehabisan baterai', () => {
+    const state = deriveDeskState(
+      runTo([], 'end'),
+      'P',
+      'barang',
+      LEVEL_1_4_BOX_CAPACITY,
+      false,
+      undefined,
+      level1_4.batteryTicks,
+    );
+    expect(state.packerMode).toBe('dead');
+    expect(state.lampGreen).toBe(false);
+    expect(state.battery).toBe(0);
   });
 
   it('dengan Lampu Sinyal: pengepak tidur dan baterai tetap penuh', () => {

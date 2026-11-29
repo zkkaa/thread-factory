@@ -82,14 +82,19 @@ describe('deskBoxSpec dan crateCounts', () => {
 });
 
 describe('deskFlowPoints', () => {
-  it('titik diturunkan dari layout: sabuk di tengah, muncul di kanan perakit', () => {
+  it('muncul di terowongan, berhenti di capit perakit, lalu ke pengepak', () => {
     const art = layout1_4.art;
     if (art === undefined) throw new Error('layout 1-4 harus punya art');
     const points = deskFlowPoints(art);
     expect(points.beltY).toBe(art.conveyor.y + art.conveyor.height / 2);
-    expect(points.spawn.x).toBeGreaterThan(art.assembler.x);
+    const tunnel = art.tunnel;
+    if (tunnel === undefined) throw new Error('layout 1-4 harus punya terowongan');
+    expect(points.spawn.x).toBeGreaterThan(tunnel.x);
+    expect(points.spawn.x).toBeLessThan(art.assembler.x);
+    expect(points.grip.x).toBeGreaterThan(art.assembler.x);
+    expect(points.grip.x).toBeLessThan(art.signalBox.x);
     expect(points.pickup.x).toBeLessThan(art.storage.x);
-    expect(points.spawn.x).toBeLessThan(points.pickup.x);
+    expect(points.grip.x).toBeLessThan(points.pickup.x);
   });
 });
 

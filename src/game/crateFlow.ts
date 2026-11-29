@@ -84,8 +84,10 @@ export function diffCrates(
 }
 
 export interface DeskFlowPoints {
-  /** Tempat peti muncul di sabuk (di sisi kanan perakit). */
+  /** Tempat peti muncul, di dalam terowongan (tersembunyi di belakangnya). */
   spawn: Point;
+  /** Capit perakit: tempat peti berhenti saat lengan bergerak. */
+  grip: Point;
   /** Garis tengah sabuk. */
   beltY: number;
   /** Tempat peti menunggu di lengan pengepak. */
@@ -95,10 +97,12 @@ export interface DeskFlowPoints {
 /** Titik-titik aliran peti, semuanya diturunkan dari layout dan ukuran aset. */
 export function deskFlowPoints(art: DeskArt): DeskFlowPoints {
   const beltY = art.conveyor.y + art.conveyor.height / 2;
+  const origin = art.tunnel?.x ?? art.conveyor.x;
   return {
     beltY,
-    spawn: {
-      x: art.assembler.x + DESK_ART.assembler.frameWidth - DESK_FLOW.spawnInset,
+    spawn: { x: origin + DESK_FLOW.tunnelSpawnInset, y: beltY },
+    grip: {
+      x: art.assembler.x + DESK_ART.assembler.frameWidth - DESK_FLOW.gripInset,
       y: beltY,
     },
     pickup: { x: art.packer.x + DESK_FLOW.pickupInset, y: beltY },

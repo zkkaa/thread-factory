@@ -1,6 +1,6 @@
 import type { Instruction } from '../../engine/types';
 import type { LevelDefinition } from '../../levels/types';
-import { DESK_ART } from '../assetManifest';
+import { DESK_ART, scaledSignalBox } from '../assetManifest';
 import { ARENA, DOCK_ZONE, HALL, HUD_SAFE, ROAD } from '../theme';
 import type { Point, Rect, DeskLayout } from './types';
 
@@ -127,11 +127,12 @@ export function validateDeskLayout(
       );
     }
 
+    const boxSize = scaledSignalBox(art.signalBoxScale ?? 1);
     const signalRect: Rect = {
       x: art.signalBox.x,
       y: art.signalBox.y,
-      width: DESK_ART.signalBox.width,
-      height: DESK_ART.signalBox.height,
+      width: boxSize.width,
+      height: boxSize.height,
     };
     for (const slot of art.boxSlots) {
       if (!inRect(slot, signalRect)) {
@@ -220,6 +221,23 @@ export function validateDeskLayout(
     const conveyorEnd = art.conveyor.x + art.conveyor.width;
     if (art.conveyor.x > assemblerX || conveyorEnd < storageX) {
       errors.push('sabuk harus membentang dari perakit sampai penyimpanan');
+    }
+        if (art.tunnel !== undefined) {
+      const tunnelRect: Rect = {
+        x: art.tunnel.x,
+        y: art.tunnel.y,
+        width: DESK_ART.tunnel.width,
+        height: DESK_ART.tunnel.height,
+      };
+      if (!rectInArena(tunnelRect)) {
+        errors.push('gambar terowongan di luar ARENA');
+      }
+      if (tunnelRect.x < art.conveyor.x) {
+        errors.push('terowongan harus berada di ujung kiri sabuk');
+      }
+      if (tunnelRect.x !== 0) {
+        errors.push('terowongan harus menempel di tepi kiri arena');
+      }
     }
     if (
       art.conveyor.height !== ROAD.width ||

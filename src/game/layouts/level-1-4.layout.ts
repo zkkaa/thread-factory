@@ -2,40 +2,39 @@ import type { DeskLayout } from './types';
 
 /**
  * Meja barang Level 1-4 (kanvas 1280x720), semuanya di dalam HUD_SAFE
- * (theme.ts) dan di atas dok toolbox (DOCK_ZONE): perakit di kiri, kotak
- * sinyal (meja barang) di tengah dengan lampu di atasnya, pengepak dan meter
- * baterainya di kanan, rak penyimpanan di ujung sabuk.
+ * (theme.ts) dan di atas dok toolbox (DOCK_ZONE): terowongan di ujung kiri
+ * sabuk, perakit, kotak sinyal (diskala 70%) dengan lampu di atasnya,
+ * pengepak dan meter baterainya, lalu rak penyimpanan di ujung sabuk.
  *
- * Kotak sinyal berkapasitas 3 peti (boxSlots), diisi ulang tiap gelombang;
+ * Kotak sinyal berkapasitas 3 peti (boxSlots, koordinat sesudah skala);
  * rak penyimpanan menampung semua barang target (storageSlots, 9 peti).
- *
- * Posisi gambar (`art`) adalah usulan awal dari mockup konsep, digeser agar
- * masuk area aman HUD; setel dari tangkapan layar saat view bergambar
- * dipasang. Zona (workZone, table, packZone) membungkus sprite masing-masing.
- * Tes validasi menjaga zona, jarak, batas HUD, dan jumlah slot peti.
+ * Angka disetel dari tangkapan layar; tes validasi menjaga zona, jarak,
+ * batas HUD, dan jumlah slot peti.
  */
 export const layout1_4: DeskLayout = {
   kind: 'desk',
   id: '1-4',
   assemblerId: 'A',
   packerId: 'P',
-  workZone: { x: 360, y: 230, width: 140, height: 170 },
-  table: { x: 600, y: 110, width: 180, height: 306 },
-  packZone: { x: 890, y: 240, width: 130, height: 240 },
-  assemblerSpot: { x: 430, y: 320 },
-  packerSpot: { x: 950, y: 320 },
-  lamp: { x: 690, y: 152 },
-  battery: { x: 950, y: 410 },
+  workZone: { x: 565, y: 230, width: 150, height: 190 },
+  table: { x: 750, y: 191, width: 158, height: 229 },
+  packZone: { x: 935, y: 240, width: 130, height: 240 },
+  assemblerSpot: { x: 640, y: 320 },
+  packerSpot: { x: 1000, y: 320 },
+  lamp: { x: 829, y: 222 },
+  battery: { x: 1000, y: 410 },
   art: {
-    conveyor: { x: 352, y: 310, width: 736, height: 64 },
-    assembler: { x: 370, y: 252 },
-    signalBox: { x: 606, y: 168 },
-    packer: { x: 900, y: 266 },
+    conveyor: { x: 0, y: 310, width: 1088, height: 64 },
+    tunnel: { x: 0, y: 294 },
+    assembler: { x: 580, y: 252 },
+    signalBox: { x: 770, y: 236 },
+    signalBoxScale: 0.7,
+    packer: { x: 950, y: 266 },
     storage: { x: 1070, y: 259 },
     boxSlots: [
-      { x: 690, y: 346 },
-      { x: 690, y: 298 },
-      { x: 690, y: 250 },
+      { x: 829, y: 361 },
+      { x: 829, y: 331 },
+      { x: 829, y: 301 },
     ],
     storageSlots: [
       { x: 1082, y: 344 },

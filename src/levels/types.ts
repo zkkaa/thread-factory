@@ -123,10 +123,12 @@ export interface LevelDefinition {
       lowWait: number;
       /** Opsional: bila diisi, ★★★ dinilai dari total tick (<= nilai ini), bukan dari waktu tunggu. */
       fastest?: number;
+        /** Batas tick busy waiting sebelum baterai robot habis dan simulasi berhenti. */
     };
   };
   /** Opsional: kalimat gelembung Pak Mandor menurut bintang (hanya saat lulus). */
   resultQuote?: { stars1?: string; stars2?: string; stars3?: string };
+  batteryTicks?: number | undefined;
 }
 
 /** Satu modul pembelajaran: kumpulan level berurutan (data di levels/modules.ts). */
