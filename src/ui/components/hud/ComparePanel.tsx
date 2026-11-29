@@ -5,7 +5,7 @@ import type {
 import type { SandboxValues } from '../../../levels/sandbox';
 import { isSandboxSupported } from '../../../levels/sandbox';
 import { PhaserGame } from '../../../PhaserGame';
-import { verdictText } from '../../comparePanel';
+import { sideBadge, sideTitle } from '../../comparePanel';
 import { SandboxDrawer } from './SandboxDrawer';
 import { ToolboxHud } from './ToolboxHud';
 
@@ -37,17 +37,32 @@ export function ComparePanel({
   reduceMotion,
 }: ComparePanelProps) {
   const finished = state.runState === 'finished';
+  const badge = finished ? sideBadge(state.result?.ok ?? null) : null;
   return (
     <section
       aria-label={`Panel ${label}`}
       className="space-y-2 rounded-xl border border-navy-500 bg-navy-800 p-2"
     >
-      <div className="flex items-center justify-between">
-        <h2 className="text-base font-bold text-sun-400">Panel {label}</h2>
-        <span className="text-sm text-ink-300">
-          Tick {state.snapshot?.tick ?? 0} ·{' '}
-          {finished ? verdictText(state.result?.ok ?? null) : 'Belum selesai'}
-        </span>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-base font-bold text-sun-400">
+          {sideTitle(label, state.tools)}
+        </h2>
+        <div className="flex items-center gap-2 text-sm text-ink-300">
+          <span>Tick {state.snapshot?.tick ?? 0}</span>
+          {badge === null ? (
+            <span>{finished ? 'Selesai' : 'Belum selesai'}</span>
+          ) : (
+            <span
+              className={
+                badge.text === 'BENAR'
+                  ? 'rounded border border-emerald-400 bg-emerald-900/60 px-2 py-0.5 font-bold text-emerald-200'
+                  : 'rounded border border-red-400 bg-red-900/60 px-2 py-0.5 font-bold text-red-200'
+              }
+            >
+              <span aria-hidden="true">{badge.icon}</span> {badge.text}
+            </span>
+          )}
+        </div>
       </div>
 
       <div className="relative aspect-video w-full overflow-hidden rounded-lg bg-navy-900">

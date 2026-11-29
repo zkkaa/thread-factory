@@ -3,7 +3,6 @@ import {
   describeBetter,
   formatNumber,
   resultBetter,
-  summaryHeadline,
   verdictText,
 } from '../../comparePanel';
 import { CompareBarChart } from './CompareBarChart';
@@ -30,9 +29,6 @@ export function CompareSummaryTable({ summary }: CompareSummaryTableProps) {
       aria-label="Perbandingan metrik"
       className="space-y-2 rounded-lg border border-navy-500 bg-navy-800 p-3"
     >
-      <p className="text-sm font-semibold text-sun-400">
-        {summaryHeadline(summary)}
-      </p>
       <table className="w-full text-left text-sm">
         <thead>
           <tr className="border-b border-navy-500 text-ink-300">

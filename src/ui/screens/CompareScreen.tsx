@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CompareSession } from '../../controller/CompareSession';
-import { compareStates } from '../../controller/compareMetrics';
+import { compareStates, computeVerdict } from '../../controller/compareMetrics';
 import { defaultSandboxValues, type SandboxValues } from '../../levels/sandbox';
 import type { LevelDefinition } from '../../levels/types';
 import { CompareControls } from '../components/hud/CompareControls';
 import { ComparePanel } from '../components/hud/ComparePanel';
 import { CompareSummaryTable } from '../components/hud/CompareSummaryTable';
+import { CompareVerdictCard } from '../components/hud/CompareVerdictCard';
 import { planSide } from '../comparePanel';
+import { verdictLines } from '../compareVerdict';
 import { useSimulation } from '../hooks/useSimulation';
 
 interface CompareScreenProps {
@@ -78,6 +80,12 @@ export function CompareScreen({
     [stateA, stateB],
   );
 
+  // Vonis dihitung di logika murni (compareMetrics); UI hanya merangkai teks.
+  const verdict = useMemo(
+    () => verdictLines(computeVerdict(stateA, stateB)),
+    [stateA, stateB],
+  );
+
   const errorA = !planA.ok ? planA.message : loadErrorA;
   const errorB = !planB.ok ? planB.message : loadErrorB;
 
@@ -97,6 +105,8 @@ export function CompareScreen({
       </header>
 
       <CompareControls session={session} stateA={stateA} stateB={stateB} />
+
+      <CompareVerdictCard lines={verdict} />
 
       <div className="grid grid-cols-2 gap-3">
         <ComparePanel
