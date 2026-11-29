@@ -18,9 +18,38 @@ export function planSide(
   return planSandbox(level, values);
 }
 
-export function describeBetter(better: Better): string {
+/** Sisi mana yang hasilnya salah; null bila tidak ada yang salah atau belum selesai. */
+export function wrongSidesLabel(
+  okA: boolean | null,
+  okB: boolean | null,
+): string | null {
+  if (okA === false && okB === false) return 'A dan B salah';
+  if (okA === false) return 'A salah';
+  if (okB === false) return 'B salah';
+  return null;
+}
+
+/**
+ * Teks kolom "Lebih baik". Metrik efisiensi tidak dinilai bila ada sisi yang
+ * hasilnya salah (sisi yang salah tidak boleh menang karena cepat).
+ */
+export function describeBetter(
+  better: Better,
+  okA: boolean | null = null,
+  okB: boolean | null = null,
+): string {
   if (better === 'sama') return 'Sama';
+  if (better === 'tidak-dinilai') {
+    const reason = wrongSidesLabel(okA, okB);
+    return reason === null ? 'Tidak dinilai' : `Tidak dinilai (${reason})`;
+  }
   return `${better} lebih baik`;
+}
+
+/** Teks kolom "Lebih baik" untuk baris Hasil: siapa yang benar bila hanya satu. */
+export function resultBetter(okA: boolean | null, okB: boolean | null): string {
+  if (okA === null || okB === null || okA === okB) return '-';
+  return `${okA ? 'A' : 'B'} (hasilnya benar)`;
 }
 
 export function verdictText(ok: boolean | null): string {
