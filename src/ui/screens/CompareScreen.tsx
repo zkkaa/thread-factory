@@ -102,11 +102,10 @@ export function CompareScreen({
         <h1 className="text-lg font-bold">
           Level {level.id}: {level.title} (Bandingkan)
         </h1>
+        <div className="ml-auto">
+          <CompareControls session={session} stateA={stateA} stateB={stateB} />
+        </div>
       </header>
-
-      <CompareControls session={session} stateA={stateA} stateB={stateB} />
-
-      <CompareVerdictCard lines={verdict} />
 
       <div className="grid grid-cols-2 gap-3">
         <ComparePanel
@@ -134,6 +133,8 @@ export function CompareScreen({
           reduceMotion={reduceMotion}
         />
       </div>
+
+      <CompareVerdictCard lines={verdict} />
 
       <CompareSummaryTable summary={summary} levelId={level.id} />
     </main>

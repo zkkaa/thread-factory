@@ -6,7 +6,6 @@ import {
   verdictText,
 } from '../../comparePanel';
 import { splitRows } from '../../compareRows';
-import { CompareBarChart } from './CompareBarChart';
 
 interface CompareSummaryTableProps {
   summary: CompareSummary | null;
@@ -60,7 +59,7 @@ function MetricRow({ row, summary }: { row: Row; summary: CompareSummary }) {
 }
 
 /**
- * Tabel dan grafik batang perbandingan A dan B. Metrik inti dan yang berbeda
+ * Tabel perbandingan A dan B. Metrik inti dan yang berbeda
  * tampil di atas; sisanya dilipat di "Metrik lainnya". Pemenang ditulis dengan
  * teks, bukan hanya warna.
  */
@@ -125,8 +124,6 @@ export function CompareSummaryTable({
           </table>
         </details>
       )}
-
-      <CompareBarChart summary={{ ...summary, rows: main }} />
     </section>
   );
 }
