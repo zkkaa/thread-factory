@@ -135,7 +135,7 @@ export function CompareScreen({
         />
       </div>
 
-      <CompareSummaryTable summary={summary} />
+      <CompareSummaryTable summary={summary} levelId={level.id} />
     </main>
   );
 }
