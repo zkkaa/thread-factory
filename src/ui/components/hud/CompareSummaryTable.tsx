@@ -2,6 +2,7 @@ import type { CompareSummary } from '../../../controller/compareMetrics';
 import {
   describeBetter,
   formatNumber,
+  resultBetter,
   summaryHeadline,
   verdictText,
 } from '../../comparePanel';
@@ -56,7 +57,9 @@ export function CompareSummaryTable({ summary }: CompareSummaryTableProps) {
             </th>
             <td className="py-1 pr-2">{verdictText(summary.okA)}</td>
             <td className="py-1 pr-2">{verdictText(summary.okB)}</td>
-            <td className="py-1 text-ink-300">-</td>
+            <td className="py-1 text-ink-300">
+              {resultBetter(summary.okA, summary.okB)}
+            </td>
           </tr>
           {summary.rows.map((row) => (
             <tr key={row.key} className="border-b border-navy-700">
@@ -68,12 +71,12 @@ export function CompareSummaryTable({ summary }: CompareSummaryTableProps) {
               <td
                 data-better={row.better}
                 className={`py-1 ${
-                  row.better === 'sama'
+                  row.better === 'sama' || row.better === 'tidak-dinilai'
                     ? 'text-ink-300'
                     : 'font-bold text-sun-400'
                 }`}
               >
-                {describeBetter(row.better)}
+                {describeBetter(row.better, summary.okA, summary.okB)}
               </td>
             </tr>
           ))}

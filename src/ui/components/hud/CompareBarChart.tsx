@@ -1,6 +1,6 @@
 import type { CompareSummary } from '../../../controller/compareMetrics';
 import { barFractions, CHART } from '../../compareChart';
-import { formatNumber } from '../../comparePanel';
+import { describeBetter, formatNumber } from '../../comparePanel';
 
 interface CompareBarChartProps {
   summary: CompareSummary;
@@ -9,7 +9,9 @@ interface CompareBarChartProps {
 /**
  * Grafik batang buatan sendiri: satu pasang batang (A dan B) per metrik.
  * Pemenang ditulis dengan teks "lebih baik" dan tiap batang diberi huruf A/B,
- * jadi tidak bergantung pada warna. Angka lengkap tetap ada di tabel.
+ * jadi tidak bergantung pada warna. Metrik efisiensi yang tidak dinilai
+ * (ada sisi yang hasilnya salah) diberi keterangan teks. Angka lengkap tetap
+ * ada di tabel.
  */
 export function CompareBarChart({ summary }: CompareBarChartProps) {
   const { rows } = summary;
@@ -34,6 +36,11 @@ export function CompareBarChart({ summary }: CompareBarChartProps) {
               <h3 className="font-semibold leading-tight text-ink-100">
                 {row.label}
               </h3>
+              {row.better === 'tidak-dinilai' ? (
+                <p className="text-xs text-ink-300">
+                  {describeBetter(row.better, summary.okA, summary.okB)}
+                </p>
+              ) : null}
               <div className="space-y-1.5">
                 {bars.map(({ side, color }) => {
                   const value = side === 'A' ? row.a : row.b;
