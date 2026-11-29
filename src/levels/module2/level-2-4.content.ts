@@ -16,24 +16,20 @@ export const LEVEL_2_4_CONTENT: Required<
     {
       mood: 'netral',
       text:
-        'Mandor, sekarang pabrik kita benar-benar besar! Tiga area bekerja ' +
-        'bersamaan: Ban Berjalan dan Papan Pengumuman di bagian atas, ' +
-        'serta Meja Teknisi di bagian bawah.',
+        'Pabrik sekarang besar! Tiga area jalan bersamaan: Ban Berjalan, ' +
+        'Papan Pengumuman, dan Meja Teknisi.',
     },
     {
       mood: 'sedih',
       text:
-        'Tetapi setiap area punya masalahnya sendiri. Di ban, barang bisa ' +
-        'terlalu banyak (overflow) atau tidak ada (underflow). Di papan, ' +
-        'pembaca bisa melihat tulisan setengah jadi saat penulis sedang ' +
-        'bekerja. Di meja, lima teknisi bisa saling menunggu selamanya.',
+        'Tiap area punya masalah sendiri: barang meluap atau kosong, ' +
+        'tulisan setengah jadi, dan teknisi saling menunggu.',
     },
     {
       mood: 'berpikir',
       text:
-        'Anggaran kita terbatas: 4 koin untuk semua pengaman. Perhatikan ' +
-        'berapa koin yang dipakai tiap alat di toolbox, lalu bagi dengan ' +
-        'cermat. Misimu: ketiga area aman dan tuntas. Selamat bekerja!',
+        'Anggaran hanya 4 koin untuk semua pengaman. Bagi dengan cermat ' +
+        'agar ketiga area aman!',
     },
   ],
   hints: [

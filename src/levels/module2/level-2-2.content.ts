@@ -13,21 +13,20 @@ export const LEVEL_2_2_CONTENT: Level22Content = {
     {
       mood: 'netral',
       text:
-        'Mandor, sekarang kita punya Papan Pengumuman besar. Banyak Pembaca datang untuk membaca isinya, ' +
-        'dan beberapa Penulis datang untuk memperbarui isinya. Semuanya memakai papan yang sama.',
+        'Papan Pengumuman dipakai bersama: banyak Pembaca membaca, ' +
+        'beberapa Penulis memperbarui isinya.',
     },
     {
       mood: 'berpikir',
       text:
-        'Banyak Pembaca boleh membaca bersamaan karena membaca tidak mengubah isi papan. ' +
-        'Tetapi Penulis harus bekerja sendiri. Jika Pembaca melihat papan saat Penulis belum selesai, ' +
-        'ia bisa membaca tulisan yang belum selesai diperbarui.',
+        'Pembaca boleh bersamaan, tapi Penulis harus sendirian. Kalau ' +
+        'tidak, Pembaca bisa membaca tulisan setengah jadi.',
     },
     {
       mood: 'netral',
       text:
-        'Misimu adalah menjaga agar tidak ada tulisan setengah jadi yang terbaca dan tidak ada pihak yang menunggu terlalu lama. ' +
-        'Coba aturan giliran Tanpa Aturan, Pembaca Duluan, Penulis Duluan, dan Adil (FIFO). Selamat bekerja!',
+        'Misi: tidak ada tulisan setengah jadi dan tidak ada yang ' +
+        'menunggu terlalu lama. Coba keempat aturan giliran!',
     },
   ],
 
