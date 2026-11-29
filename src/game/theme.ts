@@ -230,6 +230,16 @@ export const ROBOT_FX = {
 export const ROBOT_SPRITE = {
   /** Tambahan ukuran pelat di tiap sisi sprite (piksel). */
   platePadding: 3,
+  /**
+   * Pengecilan sprite robot gambar sendiri (tekstur tertinggi 64 px, jadi
+   * sekitar 29 px di arena). Naikkan bila robot terasa kecil.
+   */
+  customScale: 0.45,
+  /** Alas elips berwarna state di kaki robot gambar sendiri (ganti pelat). */
+  baseWidth: 22,
+  baseHeight: 7,
+  /** Jarak alas di bawah pusat robot (piksel). */
+  baseDrop: 13,
 } as const;
 
 export const ROBOT_FX_TEXT: Phaser.Types.GameObjects.Text.TextStyle = {

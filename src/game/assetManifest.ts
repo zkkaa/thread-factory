@@ -63,13 +63,39 @@ export const ROAD_CURVE: ImageSpec = {
   scale: ROAD_SCALE,
 };
 
-export const IMAGES: readonly ImageSpec[] = [ROAD_STRAIGHT, ROAD_CURVE];
+/**
+ * Sprite robot gambar sendiri untuk RobotView (Level 1-1 dan 1-2). Gambar
+ * sudah setinggi 64 px, jadi dimuat apa adanya (scale 1) dan dikecilkan di
+ * RobotView lewat ROBOT_SPRITE.customScale.
+ */
+export const ROBOT_IMAGE_BLUE: ImageSpec = {
+  key: 'robot-biru',
+  sourceKey: 'robot-biru-src',
+  path: 'world/robot-biru.png',
+  scale: 1,
+};
+
+export const ROBOT_IMAGE_RED: ImageSpec = {
+  key: 'robot-merah',
+  sourceKey: 'robot-merah-src',
+  path: 'world/robot-merah.png',
+  scale: 1,
+};
+
+export const IMAGES: readonly ImageSpec[] = [
+  ROAD_STRAIGHT,
+  ROAD_CURVE,
+  ROBOT_IMAGE_BLUE,
+  ROBOT_IMAGE_RED,
+];
 
 /** Berkas lain yang wajib ada (dicek tes manifest). */
 export const EXTRA_FILES: readonly string[] = [
   'world/tiny-factory-license.txt',
   'world/road-straight.png',
   'world/road-curve.png',
+  ROBOT_IMAGE_BLUE.path,
+  ROBOT_IMAGE_RED.path,
   ARENA_BACKGROUND.path,
   HALL_ART.background.path,
   HALL_ART.column.path,
@@ -105,3 +131,13 @@ export function robotFrameFor(index: number): number {
   const total = ROBOT_FRAMES.length;
   return ROBOT_FRAMES[((index % total) + total) % total] ?? 0;
 }
+
+/**
+ * Sprite robot gambar sendiri menurut nomor frame Tiny Factory yang diganti
+ * (frame urutan robot 1 dan 2 di ROBOT_FRAMES). Robot dengan frame lain tetap
+ * memakai Tiny Factory. Dipakai RobotView (arena loop Level 1-1 dan 1-2).
+ */
+export const CUSTOM_ROBOT_SPRITES: Partial<Record<number, string>> = {
+  [ROBOT_FRAMES[0] ?? 111]: ROBOT_IMAGE_BLUE.key,
+  [ROBOT_FRAMES[1] ?? 75]: ROBOT_IMAGE_RED.key,
+};
