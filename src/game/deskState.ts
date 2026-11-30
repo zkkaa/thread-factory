@@ -75,7 +75,7 @@ export function deriveDeskState(
     packerMode = 'preparing';
   }
   return {
-    items,
+    items: Math.max(0, items),
     target,
     shipped:
       shipped === undefined ? 0 : (snapshot.sharedVars[shipped.variable] ?? 0),

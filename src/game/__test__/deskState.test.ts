@@ -42,6 +42,14 @@ function derive(snapshot: ReturnType<typeof runTo>, signaled = false) {
 }
 
 describe('deriveDeskState (T-092)', () => {
+    it('barang yang minus di engine tampil minimal 0', () => {
+    const snap = runTo([], 0);
+    const negative = {
+      ...snap,
+      sharedVars: { ...snap.sharedVars, barang: -2 },
+    };
+    expect(derive(negative).items).toBe(0);
+  });
   it('awal: meja kosong, lampu merah, pengepak bersiap', () => {
     const state = derive(runTo([], 0));
     expect(state.items).toBe(0);
@@ -49,6 +57,28 @@ describe('deriveDeskState (T-092)', () => {
     expect(state.lampGreen).toBe(false);
     expect(state.lampLabel).toMatch(/belum ada sinyal/);
     expect(state.packerMode).toBe('preparing');
+    expect(state.battery).toBe(1);
+  });
+
+  it('tanpa alat sampai selesai: pengepak mati kehabisan baterai', () => {
+    const state = deriveDeskState(
+      runTo([], 'end'),
+      'P',
+      'barang',
+      LEVEL_1_4_BOX_CAPACITY,
+      false,
+      undefined,
+      level1_4.batteryTicks,
+    );
+    expect(state.packerMode).toBe('dead');
+    expect(state.lampGreen).toBe(false);
+    expect(state.lampLabel).toMatch(/belum ada sinyal/);
+    expect(state.battery).toBe(0);
+  });
+
+  it('dengan Lampu Sinyal: pengepak tidur dan baterai tetap penuh', () => {
+    const state = derive(runTo([LAMPU], 5));
+    expect(state.packerMode).toBe('sleeping');
     expect(state.battery).toBe(1);
   });
 
@@ -63,20 +93,6 @@ describe('deriveDeskState (T-092)', () => {
       level1_4.batteryTicks,
     );
     expect(state.packerMode).toBe('dead');
-    expect(state.lampGreen).toBe(false);
-    expect(state.battery).toBe(0);
-  });
-
-  it('dengan Lampu Sinyal: pengepak tidur dan baterai tetap penuh', () => {
-    const state = derive(runTo([LAMPU], 5));
-    expect(state.packerMode).toBe('sleeping');
-    expect(state.battery).toBe(1);
-  });
-
-  it('tanpa alat sampai selesai: baterai habis dan lampu tetap merah', () => {
-    const state = derive(runTo([], 'end'));
-    expect(state.packerMode).toBe('done');
-    expect(state.items).toBe(0);
     expect(state.lampGreen).toBe(false);
     expect(state.lampLabel).toMatch(/belum ada sinyal/);
     expect(state.battery).toBe(0);

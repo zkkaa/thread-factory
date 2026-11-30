@@ -101,7 +101,11 @@ function batteryQuote(
   percent: number,
   timingFail: boolean,
 ): string {
-  if (!completed) return 'Simulasi berhenti sebelum semua robot selesai.';
+  // Baterai habis juga membuat simulasi berhenti sebelum selesai; pesan baterai
+  // (penyebab sebenarnya) harus menang atas pesan umum "belum selesai".
+  if (!completed && busyWait === 0) {
+    return 'Simulasi berhenti sebelum semua robot selesai.';
+  }
   if (ok)
     return `Pengepak tidur sampai lampu menyala, baterai masih ${percent}%.`;
   if (timingFail) return 'Lampu menyala sebelum barang cukup.';

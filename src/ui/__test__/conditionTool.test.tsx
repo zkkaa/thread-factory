@@ -15,7 +15,7 @@ import {
 } from '../conditionTool';
 import { replaceTool } from '../toolSpans';
 
-/** Slot sesudah barang ketiga: paling akhir program perakit. */
+/** Slot nyata sesudah barang ketiga: paling akhir program perakit (12). */
 const LAST_SLOT = LEVEL_1_4_ASSEMBLER_PROGRAM.length;
 
 describe('conditionTool (T-091)', () => {
@@ -52,22 +52,26 @@ describe('ConditionToolbox (T-091)', () => {
     return controller;
   }
 
-  it('idle: slot punya aria-label dan tidak disabled', () => {
-    const controller = loaded();
-    const html = renderToStaticMarkup(
+  function render(controller: SimulationController): string {
+    return renderToStaticMarkup(
       <ConditionToolbox
         controller={controller}
         state={controller.getState()}
       />,
     );
-    expect(html).toMatch(
-      new RegExp(`aria-label="Slot ${LAST_SLOT}, sesudah WRITE"`),
-    );
+  }
+
+  it('idle: hanya satu siklus (slot 0 sampai 4) dan tidak disabled', () => {
+    const html = render(loaded());
+    expect(html).toMatch(/aria-label="Slot 4, sesudah WRITE/);
+    expect(html).not.toMatch(/aria-label="Slot 5,/);
+    expect(html).not.toMatch(/aria-label="Slot 12,/);
     expect(html).toMatch(/belum dipasang/);
+    expect(html).toMatch(/berlaku di semua gelombang/);
     expect(html).not.toMatch(/Alat terkunci/);
   });
 
-  it('setelah alat dipasang: slot terpilih ditandai', () => {
+  it('setelah alat dipasang di slot terakhir: tampil sebagai slot 4', () => {
     const controller = loaded();
     const setup = findConditionSetup(level1_4);
     if (setup === null) throw new Error('setup null');
@@ -77,25 +81,15 @@ describe('ConditionToolbox (T-091)', () => {
       buildConditionTool(setup, LAST_SLOT),
     );
     expect(error).toBeNull();
-    const html = renderToStaticMarkup(
-      <ConditionToolbox
-        controller={controller}
-        state={controller.getState()}
-      />,
-    );
-    expect(html).toMatch(new RegExp(`lampu dinyalakan di slot ${LAST_SLOT}`));
+    const html = render(controller);
+    expect(html).toMatch(/lampu dinyalakan di slot 4/);
     expect(html).toMatch(/lampu dinyalakan di sini/);
   });
 
   it('setelah simulasi dimulai: terkunci dan tombol disabled', () => {
     const controller = loaded();
     controller.step();
-    const html = renderToStaticMarkup(
-      <ConditionToolbox
-        controller={controller}
-        state={controller.getState()}
-      />,
-    );
+    const html = render(controller);
     expect(html).toMatch(/Alat terkunci/);
     expect(html).toMatch(/disabled/);
   });

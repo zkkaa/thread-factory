@@ -108,9 +108,9 @@ export const level1_4: LevelDefinition = {
     'Terus-menerus mengecek kotak disebut busy waiting: tenaga terpakai padahal ' +
       'belum ada yang bisa dikerjakan. Dengan Lampu Sinyal, pengepak bisa tidur ' +
       'sampai dibangunkan.',
-    'Pasang Lampu Sinyal di robot perakit, tepat sesudah barang ketiga ditulis ' +
-      'ke kotak (paling akhir program). Kalau lampu menyala terlalu awal, ' +
-      'pengepak bangun padahal barang belum cukup.',
+    'Pasang Lampu Sinyal di robot perakit, tepat sesudah WRITE (slot 4): saat ' +
+      'barang ketiga sudah ditulis ke kotak. Pilihanmu berlaku di semua gelombang. ' +
+      'Kalau lampu menyala lebih awal, pengepak bangun padahal barang belum cukup.',
   ],
 
   concepts: ['Condition variable', 'Menunggu dengan tidur vs busy waiting'],

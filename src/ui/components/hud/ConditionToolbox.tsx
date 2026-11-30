@@ -9,7 +9,12 @@ import {
   findConditionSetup,
   readConditionSlot,
 } from '../../conditionTool';
-import { describeSlot, slotCount } from '../../doorSlots';
+import {
+  toRealSlot,
+  toVisibleSlot,
+  visibleSlots,
+} from '../../conditionSlots';
+import { describeSlot } from '../../doorSlots';
 import { replaceTool } from '../../toolSpans';
 
 interface ConditionToolboxProps {
@@ -21,26 +26,35 @@ const BUTTON =
   'rounded border px-2 py-1 text-xs disabled:cursor-not-allowed disabled:opacity-50';
 
 /**
- * Toolbox Lampu Sinyal (condition variable, Level 1-4). Pengepak otomatis
- * menjadi penunggu (tidur, bukan busy waiting); pemain memilih slot di program
- * pemberi sinyal tempat lampu dinyalakan. Terkunci setelah simulasi dimulai.
+ * Toolbox Lampu Sinyal (condition variable). Pemain memilih satu slot di
+ * program robot pemberi sinyal. Bila program itu berulang (beberapa gelombang),
+ * hanya satu siklus yang ditampilkan dan pilihan berlaku di semua gelombang.
+ * Terkunci setelah simulasi dimulai.
  */
 export function ConditionToolbox({ controller, state }: ConditionToolboxProps) {
   const [message, setMessage] = useState<string | null>(null);
   const { level } = state;
-  const setup = level === null ? null : findConditionSetup(level);
+  if (level === null) return null;
+  const setup = findConditionSetup(level);
   if (setup === null) return null;
 
   const editable = state.runState === 'idle';
   const toolId = conditionToolId(setup.condId);
-  const slot = readConditionSlot(
+  const realSlot = readConditionSlot(
     state.tools.find((tool) => tool.id === toolId),
   );
-  const total = slotCount(setup.signalerOps.length);
+  const view = visibleSlots(setup.signalerOps);
+  const selected =
+    realSlot === null
+      ? null
+      : toVisibleSlot(realSlot, view.offset, view.period);
 
-  const apply = (next: number | null): void => {
+  const nameOf = (id: string): string =>
+    level.threads.find((thread) => thread.id === id)?.label ?? id;
+
+  const apply = (slot: number | null): void => {
     setMessage(
-      replaceTool(controller, toolId, buildConditionTool(setup, next)),
+      replaceTool(controller, toolId, buildConditionTool(setup, slot)),
     );
   };
 
@@ -54,13 +68,13 @@ export function ConditionToolbox({ controller, state }: ConditionToolboxProps) {
           Lampu Sinyal (Condition Variable)
         </span>
         <span className="text-xs text-ink-300">
-          {slot === null
+          {selected === null
             ? 'belum dipasang'
-            : `lampu dinyalakan di slot ${slot}`}
+            : `lampu dinyalakan di slot ${selected}`}
         </span>
         <button
           type="button"
-          disabled={!editable || slot === null}
+          disabled={!editable || selected === null}
           onClick={() => apply(null)}
           className={`${BUTTON} border-ember-500 hover:bg-navy-500`}
         >
@@ -69,34 +83,35 @@ export function ConditionToolbox({ controller, state }: ConditionToolboxProps) {
       </div>
 
       <p className="text-xs text-ink-300">
-        Pengepak akan tidur sampai lampu menyala. Pilih slot di program Perakit
-        tempat lampu dinyalakan.
+        {nameOf(setup.waiter.thread)} akan tidur sampai lampu menyala. Pilih
+        slot di program {nameOf(setup.signalerId)} tempat lampu dinyalakan.
+        {view.offset > 0 && ' Pilihanmu berlaku di semua gelombang.'}
       </p>
 
       <div className="flex flex-wrap items-center gap-1">
-        {Array.from({ length: total }, (_, index) => {
-          const chosen = slot === index;
+        {Array.from({ length: view.period + 1 }, (_, slot) => {
+          const isSelected = selected === slot;
           return (
-            <span key={index} className="flex items-center gap-1">
+            <span key={slot} className="flex items-center gap-1">
               <button
                 type="button"
                 disabled={!editable}
-                aria-label={`Slot ${index}, ${describeSlot(index, setup.signalerOps)}${
-                  chosen ? ', lampu dinyalakan di sini' : ''
+                aria-label={`Slot ${slot}, ${describeSlot(slot, view.ops)}${
+                  isSelected ? ', lampu dinyalakan di sini' : ''
                 }`}
-                title={`Slot ${index}: ${describeSlot(index, setup.signalerOps)}`}
-                onClick={() => apply(index)}
+                title={`Slot ${slot}: ${describeSlot(slot, view.ops)}`}
+                onClick={() => apply(toRealSlot(slot, view.offset))}
                 className={`${BUTTON} ${
-                  chosen
+                  isSelected
                     ? 'border-sun-500 bg-sun-500 text-navy-900'
                     : 'border-navy-500 bg-navy-700 hover:bg-navy-500'
                 }`}
               >
-                {index}
+                {slot}
               </button>
-              {index < setup.signalerOps.length && (
+              {slot < view.period && (
                 <span className="rounded border border-navy-500 bg-navy-900 px-2 py-1 text-xs">
-                  {setup.signalerOps[index]}
+                  {view.ops[slot]}
                 </span>
               )}
             </span>
@@ -107,7 +122,7 @@ export function ConditionToolbox({ controller, state }: ConditionToolboxProps) {
       {!editable && (
         <p className="text-xs text-ink-300">
           Alat terkunci karena simulasi sudah dimulai. Tekan Reset untuk
-          mengubah posisi lampu.
+          memindahkan lampu.
         </p>
       )}
       {message !== null && (
