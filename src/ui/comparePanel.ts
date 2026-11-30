@@ -1,4 +1,5 @@
 import type { Better, CompareSummary } from '../controller/compareMetrics';
+import type { PlacedTool, ToolSpan } from '../engine/tools';
 import { isSandboxSupported, type SandboxValues } from '../levels/sandbox';
 import type { LevelDefinition } from '../levels/types';
 import { planSandbox, type SandboxPlan } from './sandboxPanel';
@@ -59,6 +60,72 @@ export function verdictText(ok: boolean | null): string {
 
 export function formatNumber(value: number): string {
   return Number.isInteger(value) ? String(value) : value.toFixed(2);
+}
+
+/**
+ * Rentang slot dari daftar rentang alat. Pintu masuk di slot `start`, pintu
+ * keluar di slot `end + 1` (sama dengan teks di ToolboxHud). Rentang yang
+ * sama antar robot (loop bersama) hanya ditulis sekali.
+ */
+function describeSpans(spans: readonly ToolSpan[]): string | null {
+  if (spans.length === 0) return null;
+  const ranges = new Set(
+    spans.map((s) => `slot ${s.start} sampai ${s.end + 1}`),
+  );
+  return [...ranges].join(' dan ');
+}
+
+/** Satu kalimat pendek untuk satu alat; null bila alat belum benar-benar terpasang. */
+function describeTool(tool: PlacedTool): string | null {
+  switch (tool.kind) {
+    case 'mutex': {
+      const range = describeSpans(tool.spans);
+      return range === null ? null : `pintu ${range}`;
+    }
+    case 'semaphore': {
+      const range = describeSpans(tool.spans);
+      return range === null ? null : `Kartu Akses ${tool.value} (${range})`;
+    }
+    case 'semaphorePair': {
+      const range = describeSpans(tool.spans);
+      return range === null
+        ? null
+        : `semaphore ${tool.waitSem} dan ${tool.signalSem} (${range})`;
+    }
+    case 'condition':
+      return 'Lampu Sinyal';
+    case 'rwlock':
+      return tool.readers.length + tool.writers.length > 0
+        ? 'pengaman papan'
+        : null;
+  }
+}
+
+/** Konfigurasi satu sisi dalam bahasa awam; "tanpa pengaman" bila belum ada alat. */
+export function describeSide(tools: readonly PlacedTool[]): string {
+  const parts = tools
+    .map(describeTool)
+    .filter((part): part is string => part !== null);
+  return parts.length === 0 ? 'tanpa pengaman' : parts.join(', ');
+}
+
+/** Judul panel, mis. "A: pintu slot 1 sampai 4". */
+export function sideTitle(
+  label: 'A' | 'B',
+  tools: readonly PlacedTool[],
+): string {
+  return `${label}: ${describeSide(tools)}`;
+}
+
+export interface SideBadge {
+  text: 'BENAR' | 'SALAH';
+  icon: '✓' | '✗';
+}
+
+/** Lencana hasil satu sisi; null selama belum selesai. Ikon dan teks selalu ada. */
+export function sideBadge(ok: boolean | null): SideBadge | null {
+  if (ok === null) return null;
+  return ok ? { text: 'BENAR', icon: '✓' } : { text: 'SALAH', icon: '✗' };
 }
 
 /** Kalimat kesimpulan di atas tabel. Sisi yang gagal tidak dianggap menang. */

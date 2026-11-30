@@ -57,7 +57,7 @@ export function buildEngineConfig(
     }
   }
 
-  return {
+    return {
     threads: applyTools(level.threads, [...placedTools]),
     sharedVars: { ...level.sharedVars },
     mutexes,
@@ -73,5 +73,8 @@ export function buildEngineConfig(
       ? { starvationTicks: level.starvationTicks }
       : {}),
     ...(level.recovery !== undefined ? { recovery: level.recovery } : {}),
+    ...(level.batteryTicks !== undefined
+      ? { batteryTicks: level.batteryTicks }
+      : {}),
   };
 }

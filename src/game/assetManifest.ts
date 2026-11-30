@@ -22,12 +22,117 @@ export const ARENA_BACKGROUND = {
   key: 'bg-arena',
   path: 'world/bg-arena.png',
 } as const;
+
 /** Gambar arena aula Level 1-3 (latar, kolom pijakan, gerbang). */
 export const HALL_ART = {
   background: { key: 'bg-level-1-3', path: 'world/bg-level-1-3.jpg' },
   column: { key: 'hall-slots', path: 'world/hall-slots.png' },
   gate: { key: 'hall-gate', path: 'world/hall-gate.png' },
 } as const;
+
+/**
+ * Deretan frame berukuran seragam tetapi tidak harus persegi (lengan robot
+ * Level 1-4). Dimuat apa adanya lewat load.spritesheet, tanpa pembesaran.
+ */
+export interface StripSpec {
+  key: string;
+  /** Jalur relatif terhadap public/assets. */
+  path: string;
+  frameWidth: number;
+  frameHeight: number;
+  /** Jumlah frame (satu baris). */
+  frames: number;
+}
+
+/** Gambar tunggal yang dimuat apa adanya dan dipasang pada skala 1:1. */
+export interface PictureSpec {
+  key: string;
+  /** Jalur relatif terhadap public/assets. */
+  path: string;
+  width: number;
+  height: number;
+}
+
+/**
+ * Aset Level 1-4 (Lampu Sinyal). Ukuran harus sama dengan berkas aslinya
+ * (dicek tes manifest); layout memakai ukuran ini untuk validasi posisi.
+ */
+export const DESK_ART: {
+  assembler: StripSpec;
+  packer: StripSpec;
+  signalBox: PictureSpec;
+  lampRed: PictureSpec;
+  lampGreen: PictureSpec;
+  storage: PictureSpec;
+  tunnel: PictureSpec;
+} = {
+  assembler: {
+    key: 'desk-assembler',
+    path: 'world/arm-assembler-sheet.png',
+    frameWidth: 120,
+    frameHeight: 131,
+    frames: 5,
+  },
+  packer: {
+    key: 'desk-packer',
+    path: 'world/arm-packer-sheet.png',
+    frameWidth: 100,
+    frameHeight: 117,
+    frames: 5,
+  },
+  signalBox: {
+    key: 'desk-signal-box',
+    path: 'world/signal-box.png',
+    width: 169,
+    height: 248,
+  },
+  lampRed: {
+    key: 'desk-lamp-red',
+    path: 'world/signal-lamp-red.png',
+    width: 36,
+    height: 44,
+  },
+  lampGreen: {
+    key: 'desk-lamp-green',
+    path: 'world/signal-lamp-green.png',
+    width: 36,
+    height: 44,
+  },
+  storage: {
+    key: 'desk-storage',
+    path: 'world/storage-rack.png',
+    width: 161,
+    height: 136,
+  },
+    tunnel: {
+    key: 'desk-tunnel',
+    path: 'world/tunnel.png',
+    width: 130,
+    height: 96,
+  },
+};
+
+/** Spritesheet lengan Level 1-4 yang dimuat Preloader. */
+export const DESK_STRIPS: readonly StripSpec[] = [
+  DESK_ART.assembler,
+  DESK_ART.packer,
+];
+
+/** Gambar tunggal Level 1-4 yang dimuat Preloader. */
+export const DESK_PICTURES: readonly PictureSpec[] = [
+  DESK_ART.signalBox,
+  DESK_ART.lampRed,
+  DESK_ART.lampGreen,
+  DESK_ART.storage,
+  DESK_ART.tunnel,
+];
+/** Ukuran kotak sinyal setelah diskala (skala bawaan 1). */
+export function scaledSignalBox(scale = 1): { width: number; height: number } {
+  return {
+    width: DESK_ART.signalBox.width * scale,
+    height: DESK_ART.signalBox.height * scale,
+  };
+}
 /** Semua spritesheet yang dimuat Preloader. */
 export const SHEETS: readonly SheetSpec[] = [TINY_FACTORY];
 
@@ -100,6 +205,8 @@ export const EXTRA_FILES: readonly string[] = [
   HALL_ART.background.path,
   HALL_ART.column.path,
   HALL_ART.gate.path,
+  ...DESK_STRIPS.map((strip) => strip.path),
+  ...DESK_PICTURES.map((picture) => picture.path),
 ];
 
 /** Kunci tekstur lantai arena yang dibakar sekali oleh FloorView. */

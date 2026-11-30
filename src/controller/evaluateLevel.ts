@@ -52,10 +52,22 @@ export function evaluateLevel(
   const metrics = computeMetrics(snapshot, level.goal.target);
 
   const completed = snapshot.threads.every((t) => t.state === 'TERMINATED');
-  const verdict = completed
-    ? level.goal.invariant(snapshot)
-    : { ok: false, message: NOT_COMPLETED_MESSAGE };
-
+    const depleted = snapshot.batteryDepleted ?? null;
+  let verdict: { ok: boolean; message: string };
+  if (depleted !== null) {
+    const label =
+      snapshot.threads.find((t) => t.id === depleted)?.label ?? depleted;
+    verdict = {
+      ok: false,
+      message:
+        `Baterai ${label} habis karena terus mengecek dengan sia-sia ` +
+        '(busy waiting), jadi pabrik berhenti sebelum semua barang terkirim.',
+    };
+  } else {
+    verdict = completed
+      ? level.goal.invariant(snapshot)
+      : { ok: false, message: NOT_COMPLETED_MESSAGE };
+  }
   const seedRated =
     level.tutorialSeed === undefined || snapshot.seed === level.tutorialSeed;
   if (options.rated === false || !seedRated) {

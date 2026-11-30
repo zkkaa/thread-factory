@@ -72,6 +72,9 @@ export class Engine implements SimulationEngine {
   // Pemulihan deadlock (T-058): siklus saat engine macet menunggu preempt().
   private deadlockCycle: ThreadId[] | null = null;
   private preemptions = 0;
+    // Baterai habis (Level 1-4): thread pertama yang busy waiting-nya mencapai batas.
+  private depletedThread: ThreadId | null = null;
+
 
   get isFinished(): boolean {
     return this.finished;
@@ -89,6 +92,7 @@ export class Engine implements SimulationEngine {
     this.finished = false;
     this.executedInstructions = 0;
     this.deadlockCycle = null;
+    this.depletedThread = null;
     this.preemptions = 0;
     this.sharedVars = { ...config.sharedVars };
     this.threads = config.threads.map(createThread);
@@ -419,16 +423,25 @@ export class Engine implements SimulationEngine {
       this.overloadTickCount += 1;
     }
 
-    // 5. Selesai?
+        // 5. Selesai?
     const allTerminated = this.threads.every(
       (thread) => thread.state === 'TERMINATED',
     );
 
-    if (allTerminated || tick >= this.config.maxTicks) {
+    const limit = this.config.batteryTicks;
+    if (limit !== undefined && this.depletedThread === null) {
+      const dead = this.threads.find((thread) => thread.busyWaitTicks >= limit);
+      if (dead !== undefined) this.depletedThread = dead.def.id;
+    }
+
+    if (
+      allTerminated ||
+      this.depletedThread !== null ||
+      tick >= this.config.maxTicks
+    ) {
       this.finished = true;
       events.push({ type: 'FINISHED', tick });
     }
-
     return { tick, events, finished: this.finished };
   }
 
@@ -522,6 +535,7 @@ export class Engine implements SimulationEngine {
       starvationTicks: this.config.starvationTicks ?? null,
       deadlock: this.deadlockCycle === null ? null : [...this.deadlockCycle],
       preemptions: this.preemptions,
+      batteryDepleted: this.depletedThread,
     };
   }
 }

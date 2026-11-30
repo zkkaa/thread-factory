@@ -573,3 +573,54 @@ export const HALL_DEBUG = {
   radius: 6,
   fontSize: '9px',
 } as const;
+
+/** Arena meja barang bergambar (Level 1-4, T-092). */
+/** Arena meja barang bergambar (Level 1-4, T-092). */
+export const DESK_ART_STYLE = {
+  conveyorFill: 0x2b364f,
+  conveyorStroke: 0x4b5b80,
+  conveyorStrokeWidth: 3,
+  /** Sisi ikon peti di kotak sinyal (piksel). */
+  crateSize: 32,
+  /** Jarak label lengan di atas sprite (piksel). */
+  armLabelGap: 6,
+  /** Jarak angka "barang di kotak: x / y" di bawah kotak sinyal (piksel). */
+  countGap: 8,
+  /** Ukuran teks angka di bawah kotak sinyal. */
+  countFontSize: '18px',
+} as const;
+
+/**
+ * Aliran peti Level 1-4 (T-092). Durasi dalam ms pada kecepatan 1x; arena
+ * mengalikannya dengan 1 / kecepatan. Inset menggeser titik awal dan titik
+ * ambil dari tepi sprite; setel dari tangkapan layar bila peti tampak meleset.
+ */
+export const DESK_FLOW = {
+  crateSize: 32,
+  /** Ukuran peti saat menumpuk di kotak sinyal. */
+  boxCrateSize: 26,
+  /** Ukuran peti saat tersimpan di rak (9 peti satu baris). */
+  storageCrateSize: 14,
+  /** Terowongan ke capit perakit. */
+  enterMs: 1100,
+  /** Lama gerak lengan perakit sesudah peti tiba di capit. */
+  armMs: 600,
+  armPauseMs: 150,
+  /** Capit ke kotak sinyal, lalu jatuh ke slot. */
+  toBoxMs: 600,
+  dropMs: 250,
+  toPackerMs: 600,
+  staggerMs: 350,
+  toStorageMs: 600,
+  /** Peti diam di rak sebentar sebelum memudar. */
+  holdMs: 500,
+  fadeMs: 500,
+  /** Tumpukan peti yang menunggu di lengan pengepak (piksel ke atas). */
+  carriedStep: 8,
+  /** Titik muncul: dari tepi kiri terowongan ke kanan (masih di dalam). */
+  tunnelSpawnInset: 60,
+  /** Titik capit: dari tepi kanan sprite perakit ke kiri. */
+  gripInset: 14,
+  /** Titik ambil: dari tepi kiri sprite pengepak ke kanan. */
+  pickupInset: 4,
+} as const;
