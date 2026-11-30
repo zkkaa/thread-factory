@@ -62,5 +62,14 @@ export const flow1_5: FlowLayout = {
   battery: { x: 1010, y: 420 },
 
   doneZone: { x: 1085, y: 140, width: 125, height: 430 },
-  doneSpots: grid([1115, 1175], ROWS),
+   doneSpots: grid([1115, 1175], ROWS),
+
+  // Penempatan gambar; setel dengan mata dari tangkapan layar.
+  art: {
+    gate: { center: { x: 590, y: 350 }, scale: 0.2 },
+    machineArmScale: 0.5,
+    signalBox: { center: { x: 1017, y: 292 }, scale: 0.3 },
+    packerArmScale: 0.5,
+    storage: { center: { x: 1147, y: 200 }, scale: 0.5 },
+  },
 };

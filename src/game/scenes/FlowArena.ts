@@ -8,16 +8,58 @@ import type {
   ThreadSnapshot,
 } from '../../engine/types';
 import type { LevelDefinition } from '../../levels/types';
-import { robotFrameFor } from '../assetManifest';
-import { assignFlowSpots, flowRobots, type FlowSeats } from '../flowSpots';
-import type { FlowLayout, Point, Rect } from '../layouts/types';
+import { armFrame } from '../armFrames';
+import {
+  DESK_ART,
+  HALL_ART,
+  gateLampOffsets,
+  robotFrameFor,
+} from '../assetManifest';
+import {
+  assignFlowSpots,
+  flowRobots,
+  type FlowSeats,
+  type FlowZone,
+} from '../flowSpots';
+import type { FlowArt, FlowLayout, Point, Rect } from '../layouts/types';
+import { REDUCE_MOTION_KEY } from '../registryKeys';
 import { BatteryMeter } from '../views/BatteryMeter';
 import { HallRobotView } from '../views/HallRobotView';
-import { COLORS, DEPTH, DESK, HALL, TEXT_STYLE } from '../theme';
+import {
+  COLORS,
+  DEPTH,
+  DESK,
+  HALL,
+  HALL_LAMP,
+  TEXT_STYLE,
+} from '../theme';
 
 interface RobotEntry {
   id: string;
   view: HallRobotView;
+}
+
+/** Semua tekstur yang dipakai mode bergambar sudah termuat. */
+function artReady(scene: Scene, art: FlowArt | undefined): art is FlowArt {
+  if (art === undefined) return false;
+  return [
+    HALL_ART.gate.key,
+    DESK_ART.assembler.key,
+    DESK_ART.packer.key,
+    DESK_ART.signalBox.key,
+    DESK_ART.lampRed.key,
+    DESK_ART.lampGreen.key,
+    DESK_ART.storage.key,
+  ].every((key) => scene.textures.exists(key));
+}
+
+/** Gambar statis mode bergambar; semuanya null di mode polos. */
+interface ArtParts {
+  gate: GameObjects.Image;
+  lamps: GameObjects.Arc[];
+  arms: GameObjects.Image[];
+  packerArm: GameObjects.Image;
+  lampImage: GameObjects.Image;
 }
 
 /**
@@ -25,6 +67,10 @@ interface RobotEntry {
  * dipakai LevelScene bila layout berjenis 'flow'. Posisi robot dipilih fungsi
  * murni di flowSpots.ts; kelas ini hanya menggambar. Tidak ada aturan
  * permainan di sini: bentrok, stok, dan baterai datang dari engine.
+ *
+ * Mode bergambar (layout.art ada dan tekstur termuat): gerbang kartu 1-3,
+ * lengan perakit di tiap mesin, kotak sinyal, lengan pengepak, dan rak.
+ * Mode polos tetap menjadi cadangan.
  */
 export class FlowArena {
   private readonly objects: GameObjects.GameObject[] = [];
@@ -34,7 +80,10 @@ export class FlowArena {
   private readonly capacity: number;
   private readonly variable: string;
   private readonly target: number;
+  private readonly art: ArtParts | null;
   private seats: FlowSeats = { hall: new Map(), stock: new Map() };
+  /** Zona tiap perakit pada pembaruan sebelumnya (untuk memudar saat kembali ke A). */
+  private zones = new Map<string, FlowZone>();
   private signaled = false;
 
   private readonly hallPanel: GameObjects.Rectangle;
@@ -53,7 +102,7 @@ export class FlowArena {
   private readonly packerStatus: GameObjects.Text;
 
   constructor(
-    scene: Scene,
+    private readonly scene: Scene,
     private readonly layout: FlowLayout,
     level: LevelDefinition,
     snapshot: Readonly<Snapshot>,
@@ -63,6 +112,7 @@ export class FlowArena {
     this.capacity = level.areas?.[layout.area] ?? layout.machines.length;
     this.variable = level.goal.target.variable;
     this.target = level.goal.target.value;
+    const art = artReady(scene, layout.art) ? layout.art : undefined;
 
     this.zone(scene, layout.workZone, 'A · Kerja');
     this.hallPanel = this.zone(scene, layout.hallZone, 'B · Aula Mesin');
@@ -97,7 +147,8 @@ export class FlowArena {
               HALL.machineIdle,
             )
             .setStrokeStyle(HALL.machineStrokeWidth, HALL.machineStroke)
-            .setDepth(DEPTH.segment),
+            .setDepth(DEPTH.segment)
+            .setVisible(art === undefined),
         ),
       );
       this.text(
@@ -107,7 +158,9 @@ export class FlowArena {
         HALL.machineFontSize,
       ).setText(`Mesin ${index + 1}`);
     });
-    this.hallDoor = this.bar(scene, layout.hallDoor);
+    this.hallDoor = this.bar(scene, layout.hallDoor).setVisible(
+      art === undefined,
+    );
     this.hallDoorLabel = this.text(
       scene,
       layout.hallDoor.x,
@@ -155,7 +208,8 @@ export class FlowArena {
       scene.add
         .circle(lamp.x, lamp.y, DESK.lampRadius, DESK.lampRed)
         .setStrokeStyle(DESK.lampStrokeWidth, DESK.lampStroke)
-        .setDepth(DEPTH.gate),
+        .setDepth(DEPTH.gate)
+        .setVisible(art === undefined),
     );
     this.lampLabel = this.text(
       scene,
@@ -180,14 +234,17 @@ export class FlowArena {
     );
     this.battery = new BatteryMeter(scene, battery.x, battery.y, 1);
 
-    // Robot: perakit lalu pengepak, dibuat paling akhir agar di atas zona.
+    this.art = art === undefined ? null : this.buildArt(scene, layout, art);
+
+    // Robot: perakit lalu pengepak, dibuat paling akhir agar di atas gambar.
     const placement = this.placement(snapshot);
     this.seats = placement.seats;
+    this.zones = new Map(placement.robots.map((r) => [r.id, r.zone]));
     let assemblerIndex = 0;
-    snapshot.threads.forEach((thread, threadIndex) => {
+    for (const thread of snapshot.threads) {
+      if (thread.id === layout.packerId) continue;
       const rounds =
         level.threads.find((def) => def.id === thread.id)?.repeat ?? 1;
-      if (thread.id === layout.packerId) return;
       const view = new HallRobotView(scene, thread, {
         start:
           placement.spots.get(thread.id) ?? layout.workSpots[0] ?? packerSpot,
@@ -196,15 +253,14 @@ export class FlowArena {
       });
       this.robots.push({ id: thread.id, view });
       assemblerIndex += 1;
-      void threadIndex;
-    });
+    }
     const packer = snapshot.threads.find((t) => t.id === layout.packerId);
     if (packer === undefined) {
       throw new Error(`Pengepak "${layout.packerId}" tidak ada di snapshot.`);
     }
     this.packerView = new HallRobotView(scene, packer, {
       start: packerSpot,
-      spriteFrame: robotFrameFor(robots(snapshot, layout.packerId)),
+      spriteFrame: robotFrameFor(indexOfThread(snapshot, layout.packerId)),
       totalRounds: 1,
     });
 
@@ -218,13 +274,14 @@ export class FlowArena {
     durationMs: number,
   ): void {
     const { layout } = this;
+    const reduceMotion = this.scene.registry.get(REDUCE_MOTION_KEY) === true;
     if (
       events.some((e) => e.type === 'INSTRUCTION' && e.op === 'COND_SIGNAL')
     ) {
       this.signaled = true;
     }
 
-    // Robot perakit.
+    // Robot perakit. Kembali dari papan stok ke A memudar, bukan berjalan jauh.
     const placement = this.placement(snapshot);
     this.seats = placement.seats;
     const overflow = new Set<string>();
@@ -237,9 +294,17 @@ export class FlowArena {
       const thread = snapshot.threads.find((t) => t.id === id);
       if (thread === undefined) continue;
       const spot = placement.spots.get(id);
-      if (spot !== undefined) view.moveTo(spot, durationMs);
+      const zone = placement.robots.find((r) => r.id === id)?.zone;
+      if (spot !== undefined) {
+        if (this.zones.get(id) === 'stock' && zone === 'work') {
+          view.respawn(spot, durationMs);
+        } else {
+          view.moveTo(spot, durationMs);
+        }
+      }
       view.update(thread, overflow.has(id));
     }
+    this.zones = new Map(placement.robots.map((r) => [r.id, r.zone]));
 
     // B: aula dan pintu kartu.
     const occupancy = snapshot.areaOccupancy[layout.area] ?? 0;
@@ -264,6 +329,20 @@ export class FlowArena {
         active.has(index) ? HALL.machineActive : HALL.machineIdle,
       ),
     );
+    // Lengan perakit bergerak hanya saat ada robot di mesinnya.
+    this.art?.arms.forEach((arm, index) => {
+      arm.setFrame(
+        active.has(index)
+          ? armFrame(
+              'RUNNING',
+              snapshot.tick,
+              DESK_ART.assembler.frames,
+              reduceMotion,
+            )
+          : 0,
+      );
+    });
+
     const cardGated = tools.some((tool) => tool.kind === 'semaphore');
     const cards = snapshot.semaphores.find(
       (s) => s.id === layout.tools.semaphoreId,
@@ -277,6 +356,16 @@ export class FlowArena {
     } else {
       this.hallDoor.setFillStyle(HALL.doorClosed);
       this.hallDoorLabel.setText('KARTU · HABIS');
+    }
+    if (this.art !== null) {
+      // Gerbang pudar sebagai bayangan sampai Kartu Akses dipasang.
+      this.art.gate.setAlpha(cardGated ? 1 : HALL_LAMP.ghostAlpha);
+      const lit = Math.max(0, Math.min(cards ?? 0, this.art.lamps.length));
+      this.art.lamps.forEach((lampCircle, index) => {
+        lampCircle
+          .setVisible(cardGated)
+          .setFillStyle(index < lit ? HALL_LAMP.on : HALL_LAMP.off);
+      });
     }
 
     // C: papan stok dan gerbang mutex.
@@ -304,6 +393,17 @@ export class FlowArena {
     if (packer === undefined) return;
     this.packerView.update(packer, false);
     this.lamp.setFillStyle(this.signaled ? DESK.lampGreen : DESK.lampRed);
+    this.art?.lampImage.setTexture(
+      this.signaled ? DESK_ART.lampGreen.key : DESK_ART.lampRed.key,
+    );
+    this.art?.packerArm.setFrame(
+      armFrame(
+        packer.state,
+        snapshot.tick,
+        DESK_ART.packer.frames,
+        reduceMotion,
+      ),
+    );
     this.lampLabel.setText(this.signaled ? 'LAMPU HIJAU' : 'LAMPU MERAH');
     const sleeping =
       packer.state === 'WAITING' &&
@@ -319,6 +419,76 @@ export class FlowArena {
     this.battery.destroy();
     for (const object of this.objects) object.destroy();
     this.objects.length = 0;
+  }
+
+  /** Gambar statis dan lengan; dipanggil sebelum robot dibuat agar di bawah robot. */
+  private buildArt(scene: Scene, layout: FlowLayout, art: FlowArt): ArtParts {
+    const { gate } = art;
+    const gateImage = this.track(
+      scene.add
+        .image(gate.center.x, gate.center.y, HALL_ART.gate.key)
+        .setScale(gate.scale)
+        .setDepth(DEPTH.gate),
+    );
+    const lampCount = Math.max(1, Math.min(3, this.capacity));
+    const lamps = gateLampOffsets(lampCount).map((offset) =>
+      this.track(
+        scene.add
+          .circle(
+            gate.center.x + offset.dx * gate.scale,
+            gate.center.y + offset.dy * gate.scale,
+            Math.max(4, Math.round(22 * gate.scale)),
+            HALL_LAMP.off,
+          )
+          .setStrokeStyle(HALL_LAMP.strokeWidth, HALL_LAMP.stroke)
+          .setDepth(DEPTH.lock)
+          .setVisible(false),
+      ),
+    );
+
+    const arms = layout.machines.map((p) =>
+      this.track(
+        scene.add
+          .image(p.x, p.y, DESK_ART.assembler.key, 0)
+          .setScale(art.machineArmScale)
+          .setDepth(DEPTH.segment),
+      ),
+    );
+
+    this.track(
+      scene.add
+        .image(
+          art.signalBox.center.x,
+          art.signalBox.center.y,
+          DESK_ART.signalBox.key,
+        )
+        .setScale(art.signalBox.scale)
+        .setDepth(DEPTH.segment),
+    );
+    const packerArm = this.track(
+      scene.add
+        .image(
+          layout.packerSpot.x,
+          layout.packerSpot.y,
+          DESK_ART.packer.key,
+          0,
+        )
+        .setScale(art.packerArmScale)
+        .setDepth(DEPTH.segment),
+    );
+    const lampImage = this.track(
+      scene.add
+        .image(layout.lamp.x, layout.lamp.y, DESK_ART.lampRed.key)
+        .setScale(0.7)
+        .setDepth(DEPTH.lock),
+    );
+    this.track(
+      scene.add
+        .image(art.storage.center.x, art.storage.center.y, DESK_ART.storage.key)
+        .setScale(art.storage.scale)
+        .setDepth(DEPTH.segment),
+    );
+    return { gate: gateImage, lamps, arms, packerArm, lampImage };
   }
 
   private packerMode(packer: ThreadSnapshot, sleeping: boolean): string {
@@ -409,10 +579,10 @@ export class FlowArena {
   }
 }
 
-/** Indeks pengepak di snapshot, dipakai memilih frame sprite. */
-function robots(snapshot: Readonly<Snapshot>, packerId: string): number {
+/** Indeks thread di snapshot, dipakai memilih frame sprite. */
+function indexOfThread(snapshot: Readonly<Snapshot>, id: string): number {
   return Math.max(
     0,
-    snapshot.threads.findIndex((t) => t.id === packerId),
+    snapshot.threads.findIndex((t) => t.id === id),
   );
 }

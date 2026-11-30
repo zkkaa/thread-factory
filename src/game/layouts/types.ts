@@ -407,6 +407,22 @@ export interface FlowLayout {
   doneZone: Rect;
   /** Satu titik per perakit (urut thread). */
   doneSpots: Point[];
+    /** Gambar dan sprite; bila kosong, arena memakai panel polos. */
+  art?: FlowArt | undefined;
+  
+}
+/** Gambar arena alur Level 1-5 (opsional; tanpa ini arena memakai panel polos). */
+export interface FlowArt {
+  /** Pusat gerbang kartu (biasanya sama dengan hallDoor) dan skalanya. */
+  gate: { center: Point; scale: number };
+  /** Skala lengan perakit yang dipasang di tiap titik mesin. */
+  machineArmScale: number;
+  /** Kotak sinyal di zona pengepak. */
+  signalBox: { center: Point; scale: number };
+  /** Skala lengan pengepak yang dipasang di packerSpot. */
+  packerArmScale: number;
+  /** Rak penyimpanan di zona selesai. */
+  storage: { center: Point; scale: number };
 }
 
 export type ArenaLayout =
