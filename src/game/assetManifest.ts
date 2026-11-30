@@ -133,6 +133,16 @@ export function scaledSignalBox(scale = 1): { width: number; height: number } {
     height: DESK_ART.signalBox.height * scale,
   };
 }
+/** Gambar arena ban berjalan Level 2-1. */
+export const BELT_ART = {
+  belt: {
+    key: 'belt-level-2-1',
+    path: 'world/ban-lvl-2-1.png',
+    width: 1456,
+    height: 720,
+  },
+} as const;
+
 /** Semua spritesheet yang dimuat Preloader. */
 export const SHEETS: readonly SheetSpec[] = [TINY_FACTORY];
 
@@ -205,6 +215,7 @@ export const EXTRA_FILES: readonly string[] = [
   HALL_ART.background.path,
   HALL_ART.column.path,
   HALL_ART.gate.path,
+  BELT_ART.belt.path,
   ...DESK_STRIPS.map((strip) => strip.path),
   ...DESK_PICTURES.map((picture) => picture.path),
 ];

@@ -42,6 +42,7 @@ export const TIER_BACKGROUND: readonly string[] = [
   ),
   // Arena (Phaser memuat berkas yang sama dari cache)
   'world/bg-arena.png',
+  'world/ban-lvl-2-1.png',
   'world/road-curve.png',
   'world/road-straight.png',
   'world/tiny-factory.png',

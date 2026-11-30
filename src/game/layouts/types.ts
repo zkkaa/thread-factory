@@ -243,6 +243,13 @@ export interface DeskLayout {
  * berubah adalah isi ban (BufferView). Semua koordinat dalam piksel kanvas
  * dan berada di dalam HUD_SAFE (theme.ts).
  */
+export interface BeltSheetArt {
+  key: string;
+  frames: number;
+  width: number;
+  height: number;
+}
+
 export interface BeltLayout {
   kind: 'belt';
   /** Sama dengan LevelDefinition.layoutId. */
@@ -250,6 +257,12 @@ export interface BeltLayout {
   /** Id ban di EngineConfig.buffers. */
   bufferId: string;
   belt: Rect;
+  art?: {
+    beltTexture: string;
+    producerSheet: BeltSheetArt;
+    consumerSheet: BeltSheetArt;
+    robotSize: number;
+  };
   producerZone: Rect;
   consumerZone: Rect;
   /** Id thread perakit, sejajar dengan `producerSpots`. */
