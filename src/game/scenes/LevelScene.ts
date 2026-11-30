@@ -139,7 +139,7 @@ export class LevelScene extends Scene {
       return;
     }
     if (this.deskArena !== null) {
-      this.deskArena.update(snapshot, state.events);
+      this.deskArena.update(snapshot, state.events, durationMs);
       return;
     }
     if (this.beltArena !== null) {

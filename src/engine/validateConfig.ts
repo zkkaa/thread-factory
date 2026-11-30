@@ -32,6 +32,14 @@ export function validateConfig(config: EngineConfig): void {
       `starvationTicks harus bilangan bulat >= 1, diterima: ${config.starvationTicks}`,
     );
   }
+  if (
+    config.batteryTicks !== undefined &&
+    !isPositiveInt(config.batteryTicks)
+  ) {
+    throw new Error(
+      `batteryTicks harus bilangan bulat >= 1, diterima: ${config.batteryTicks}`,
+    );
+  }
 
   const mutexNames = new Set<string>();
 

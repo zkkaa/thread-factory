@@ -126,6 +126,11 @@ export interface EngineConfig {
 
   /** Batas pengaman: simulasi dihentikan paksa setelah tick ini. */
   maxTicks: number;
+    /**
+   * Batas tick busy waiting satu thread. Bila tercapai, baterainya habis dan
+   * simulasi berhenti (gagal). Kosong = tanpa batas.
+   */
+  batteryTicks?: number | undefined;
 }
 
 // ---------------------------------------------------------------------------
@@ -282,6 +287,8 @@ export interface Snapshot {
 
   /** Berapa kali preempt() dipakai sejak tick 0. */
   preemptions?: number;
+    /** Thread yang baterainya habis (simulasi berhenti), atau null/kosong. */
+  batteryDepleted?: ThreadId | null | undefined;
 }
 
 // ---------------------------------------------------------------------------
