@@ -3,6 +3,7 @@ import type { SimulationController } from '../../controller/SimulationController
 import {
   ARENA_BACKGROUND,
   ASSET_BASE_PATH,
+  BELT_ART,
   DESK_PICTURES,
   DESK_STRIPS,
   HALL_ART,
@@ -48,6 +49,7 @@ export class Preloader extends Scene {
     for (const art of Object.values(HALL_ART)) {
       this.load.image(art.key, art.path);
     }
+    this.load.image(BELT_ART.belt.key, BELT_ART.belt.path);
     for (const strip of DESK_STRIPS) {
       this.load.spritesheet(strip.key, strip.path, {
         frameWidth: strip.frameWidth,

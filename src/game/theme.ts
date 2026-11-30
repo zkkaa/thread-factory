@@ -417,6 +417,7 @@ export const BELT = {
   warnText: '#fecaca',
   /** Efek: peti jatuh (overflow) dan teks tangan kosong (underflow). */
   fallDistance: 70,
+  /** Durasi minimum tween efek overflow/underflow (ms). */
   minFxMs: 300,
   fxFontSize: '16px',
     /** Panah arah aliran (producer ke consumer) di bawah slot. */
