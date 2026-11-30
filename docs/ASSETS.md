@@ -36,5 +36,6 @@ Ketiganya tidak dipakai kode (dicek 26 Okt 2026) dan sudah dihapus.
 | world/props-level-1-3-sampai-2-3.png | Kartu akses, lampu sinyal, ban, kunci inggris | - | Kenney atau dibuat tim | CC0 atau milik tim | Belum |
 | world/fx-*.png | Efek: bintang, percikan, zzz | - | Dibuat tim | Milik tim | Belum |
 | audio/click.ogg, success.ogg, fail.ogg, lock.ogg | Efek suara | - | Paket audio CC0 | CC0 (catat sumber pasti) | Belum |
+| world/robot-biru.png, world/robot-merah.png | Sprite Robot 1 (biru) dan Robot 2 (merah) di RobotView Level 1-1 dan 1-2, menggantikan frame Tiny Factory 111 dan 75 | 49x64 dan 50x54 px | Generator gambar AI (ISI nama alat dan tanggal); dipotong dan diperkecil dengan skrip 29 Nov 2026 | Hasil generator; ketentuan penggunaan perlu dikonfirmasi | Terpasang |
 
 Ikon HUD berupa SVG di dalam komponen React (`src/ui/components/icons/`), bukan berkas aset.

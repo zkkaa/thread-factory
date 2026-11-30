@@ -1,7 +1,7 @@
 import { GameObjects, Scene } from 'phaser';
 import type { ThreadId, ThreadSnapshot, ThreadState } from '../../engine/types';
 import type { Anchor } from '../anchors';
-import { TINY_FACTORY } from '../assetManifest';
+import { CUSTOM_ROBOT_SPRITES, TINY_FACTORY } from '../assetManifest';
 import { forwardEnd, pointAt, type SampledPath } from '../pathMath';
 import {
   COLORS,
@@ -44,6 +44,8 @@ export class RobotView {
   private readonly scene: Scene;
   private readonly options: RobotViewOptions;
   private readonly box: GameObjects.Rectangle;
+  /** Alas elips berwarna state; hanya ada pada robot gambar sendiri. */
+  private readonly base: GameObjects.Ellipse | null;
   private readonly sprite: GameObjects.Image | null;
   private readonly label: GameObjects.Text;
   private readonly ring: GameObjects.Rectangle;
@@ -65,7 +67,10 @@ export class RobotView {
 
     // Sprite dari spritesheet; bila belum termuat, hanya pelat berwarna state
     // yang tampil (placeholder, ARCHITECTURE bagian 15).
-    const hasSprite = scene.textures.exists(TINY_FACTORY.key);
+    const customKey = CUSTOM_ROBOT_SPRITES[options.spriteFrame];
+    const useCustom =
+      customKey !== undefined && scene.textures.exists(customKey);
+    const hasSprite = useCustom || scene.textures.exists(TINY_FACTORY.key);
     const plateSize = hasSprite
       ? ROBOT_SIZE + ROBOT_SPRITE.platePadding * 2
       : ROBOT_SIZE;
@@ -79,11 +84,31 @@ export class RobotView {
       )
       .setStrokeStyle(2, COLORS.robotBorder)
       .setDepth(DEPTH.robot);
-    this.sprite = hasSprite
+    let sprite: GameObjects.Image | null = null;
+    if (useCustom && customKey !== undefined) {
+      sprite = scene.add
+        .image(start.x, start.y, customKey)
+        .setScale(ROBOT_SPRITE.customScale)
+        .setDepth(DEPTH.robotSprite);
+    } else if (hasSprite) {
+      sprite = scene.add
+        .image(start.x, start.y, TINY_FACTORY.key, options.spriteFrame)
+        .setDisplaySize(ROBOT_SIZE, ROBOT_SIZE)
+        .setDepth(DEPTH.robotSprite);
+    }
+    this.sprite = sprite;
+    // Robot gambar sendiri tanpa pelat kotak: state ditunjukkan alas elips.
+    this.box.setVisible(!useCustom);
+    this.base = useCustom
       ? scene.add
-          .image(start.x, start.y, TINY_FACTORY.key, options.spriteFrame)
-          .setDisplaySize(ROBOT_SIZE, ROBOT_SIZE)
-          .setDepth(DEPTH.robotSprite)
+          .ellipse(
+            start.x,
+            start.y + ROBOT_SPRITE.baseDrop,
+            ROBOT_SPRITE.baseWidth,
+            ROBOT_SPRITE.baseHeight,
+            STATE_STYLE[thread.state].color,
+          )
+          .setDepth(DEPTH.robot)
       : null;
     this.label = scene.add
       .text(start.x, start.y, '', LABEL_STYLE)
@@ -117,6 +142,7 @@ export class RobotView {
     const style = STATE_STYLE[thread.state];
     const { totalRounds } = this.options;
     this.box.setFillStyle(style.color);
+    this.base?.setFillStyle(style.color);
     this.applyFx(thread.state);
 
     this.label.setText(
@@ -159,6 +185,7 @@ export class RobotView {
     this.scene.tweens.killTweensOf(this.ring);
     this.scene.tweens.killTweensOf(this.zzzOffset);
     this.box.destroy();
+    this.base?.destroy();
     this.sprite?.destroy();
     this.label.destroy();
     this.ring.destroy();
@@ -179,6 +206,7 @@ export class RobotView {
     const p = this.positionAt(fraction);
     this.pos = { x: p.x, y: p.y };
     this.box.setPosition(p.x, p.y);
+    this.base?.setPosition(p.x, p.y + ROBOT_SPRITE.baseDrop);
     this.sprite?.setPosition(p.x, p.y);
     this.label.setPosition(
       p.x,
@@ -204,6 +232,7 @@ export class RobotView {
     const fx = deriveRobotFx(state, reduceMotion);
 
     this.box.setAlpha(fx.frozen ? ROBOT_FX.frozenAlpha : 1);
+    this.base?.setAlpha(fx.frozen ? ROBOT_FX.frozenAlpha : 1);
     this.sprite?.setAlpha(fx.frozen ? ROBOT_FX.frozenAlpha : 1);
     if (fx.frozen) {
       this.box.setStrokeStyle(ROBOT_FX.iceStroke, ROBOT_FX.iceColor);
