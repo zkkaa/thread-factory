@@ -2,7 +2,7 @@ import { GameObjects, Scene } from 'phaser';
 import type { SimEvent, Snapshot } from '../../engine/types';
 import type { LevelDefinition } from '../../levels/types';
 import { robotFrameFor } from '../assetManifest';
-import type { BeltLayout, Rect } from '../layouts/types';
+import type { BeltLayout, BeltSheetArt, Rect } from '../layouts/types';
 import { COLORS, DEPTH, HALL, TEXT_STYLE } from '../theme';
 import { BufferView } from '../views/BufferView';
 import { HallRobotView } from '../views/HallRobotView';
@@ -14,7 +14,12 @@ import { HallRobotView } from '../views/HallRobotView';
  */
 export class BeltArena {
   private readonly objects: GameObjects.GameObject[] = [];
-  private readonly robots: { index: number; view: HallRobotView }[] = [];
+  private readonly robots: {
+    index: number;
+    id: string;
+    role: 'producer' | 'consumer';
+    view: HallRobotView;
+  }[] = [];
   private readonly buffer: BufferView;
   private readonly bufferId: string;
 
@@ -32,11 +37,18 @@ export class BeltArena {
     if (bufferSnap === undefined) {
       throw new Error(`Ban "${layout.bufferId}" tidak ada di snapshot.`);
     }
-    this.buffer = new BufferView(scene, layout.belt, bufferSnap);
+    this.buffer = new BufferView(
+      scene,
+      layout.belt,
+      bufferSnap,
+      layout.art?.beltTexture,
+    );
 
     const place = (
       ids: readonly string[],
       spots: BeltLayout['producerSpots'],
+      role: 'producer' | 'consumer',
+      sheet: BeltSheetArt | undefined,
     ) =>
       ids.forEach((id, i) => {
         const index = snapshot.threads.findIndex((t) => t.id === id);
@@ -45,15 +57,34 @@ export class BeltArena {
         if (thread === undefined || spot === undefined) return;
         this.robots.push({
           index,
+          id,
+          role,
           view: new HallRobotView(scene, thread, {
             start: spot,
             spriteFrame: robotFrameFor(index),
+            spriteKey: sheet?.key,
+            spriteFrameCount: sheet?.frames,
+            spriteSize:
+              sheet === undefined
+                ? undefined
+                : { width: sheet.width, height: sheet.height },
+            plateRobotSize: layout.art?.robotSize,
             totalRounds: level.threads.find((d) => d.id === id)?.repeat ?? 1,
           }),
         });
       });
-    place(layout.producerIds, layout.producerSpots);
-    place(layout.consumerIds, layout.consumerSpots);
+    place(
+      layout.producerIds,
+      layout.producerSpots,
+      'producer',
+      layout.art?.producerSheet,
+    );
+    place(
+      layout.consumerIds,
+      layout.consumerSpots,
+      'consumer',
+      layout.art?.consumerSheet,
+    );
     this.update(snapshot, [], 0);
   }
 
@@ -62,11 +93,30 @@ export class BeltArena {
     events: readonly SimEvent[],
     durationMs: number,
   ): void {
-    for (const { index, view } of this.robots) {
-      const thread = snapshot.threads[index];
-      if (thread !== undefined) view.update(thread, false);
-    }
     const bufferSnap = snapshot.buffers.find((b) => b.id === this.bufferId);
+    const hasBoxOnBelt = (bufferSnap?.items ?? 0) > 0;
+    const takenThreads = new Set(
+      events
+        .filter(
+          (e): e is Extract<typeof e, { type: 'BUFFER_TAKEN' }> =>
+            e.type === 'BUFFER_TAKEN' && e.buffer === this.bufferId,
+        )
+        .map((e) => e.thread),
+    );
+    const started = snapshot.tick > 0;
+    for (const { index, id, role, view } of this.robots) {
+      const thread = snapshot.threads[index];
+      if (thread === undefined) continue;
+      view.update(thread, false);
+      const isRunning = thread.state === 'RUNNING';
+      if (role === 'producer') {
+        view.setAnimating(started && isRunning);
+      } else {
+        view.setAnimating(
+          started && isRunning && (hasBoxOnBelt || takenThreads.has(id)),
+        );
+      }
+    }
     if (bufferSnap !== undefined) {
       this.buffer.update(bufferSnap, events, durationMs);
     }

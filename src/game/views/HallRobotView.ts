@@ -1,4 +1,4 @@
-import { GameObjects, Scene } from 'phaser';
+import { GameObjects, Scene, Scenes } from 'phaser';
 import type { ThreadId, ThreadSnapshot } from '../../engine/types';
 import { TINY_FACTORY } from '../assetManifest';
 import type { Point } from '../layouts/types';
@@ -19,6 +19,16 @@ export interface HallRobotOptions {
   start: Point;
   /** Nomor frame sprite robot pada spritesheet TINY_FACTORY. */
   spriteFrame: number;
+  /** Kunci spritesheet khusus peran; bila tidak tersedia, sprite bawaan dipakai. */
+  spriteKey?: string;
+  /** Jumlah frame pada spritesheet khusus peran untuk animasi berulang. */
+  spriteFrameCount?: number;
+  /** Ukuran tampilan sprite khusus peran (piksel). */
+  spriteSize?: { width: number; height: number };
+  /** Ukuran pelat dasar untuk sprite khusus peran (piksel). */
+  plateRobotSize?: number;
+  /** Waktu antar frame animasi (ms). */
+  frameDuration?: number;
   /** Jumlah putaran program (ThreadDef.repeat). */
   totalRounds: number;
   /** Label satu baris (id robot) di atas robot, untuk arena yang rapat. */
@@ -70,6 +80,11 @@ export class HallRobotView {
   private readonly compactLabel: boolean;
   private readonly box: GameObjects.Rectangle;
   private readonly sprite: GameObjects.Image | null;
+  private readonly spriteFrameCount: number;
+  private readonly frameDuration: number;
+  private animating = false;
+  private frameIndex = 0;
+  private animTimer = 0;
   private readonly label: GameObjects.Text;
   private readonly ring: GameObjects.Rectangle;
   private readonly labelOffset: number;
@@ -92,27 +107,54 @@ export class HallRobotView {
     this.pos = { ...options.start };
     const { x, y } = options.start;
 
-    const hasSprite = scene.textures.exists(TINY_FACTORY.key);
+    const customKey = options.spriteKey;
+    const hasCustomSprite =
+      customKey !== undefined && scene.textures.exists(customKey);
+    const hasDefaultSprite = scene.textures.exists(TINY_FACTORY.key);
+    const hasSprite = hasCustomSprite || hasDefaultSprite;
+    const baseSize = hasCustomSprite
+      ? (options.plateRobotSize ?? ROBOT_SIZE)
+      : ROBOT_SIZE;
     const plateSize = hasSprite
-      ? ROBOT_SIZE + ROBOT_SPRITE.platePadding * 2
+      ? baseSize + ROBOT_SPRITE.platePadding * 2
       : ROBOT_SIZE;
     this.labelOffset = plateSize / 2 + HALL.robotLabelGap;
 
     this.box = scene.add
       .rectangle(x, y, plateSize, plateSize, STATE_STYLE[thread.state].color)
       .setStrokeStyle(HALL.robotStroke, COLORS.robotBorder)
+      .setVisible(!hasCustomSprite)
       .setDepth(DEPTH.robot);
-    this.sprite = hasSprite
-      ? scene.add
-          .image(x, y, TINY_FACTORY.key, options.spriteFrame)
-          .setDisplaySize(ROBOT_SIZE, ROBOT_SIZE)
-          .setDepth(DEPTH.robotSprite)
-      : null;
+    const spriteWidth = hasCustomSprite
+      ? (options.spriteSize?.width ?? baseSize)
+      : ROBOT_SIZE;
+    const spriteHeight = hasCustomSprite
+      ? (options.spriteSize?.height ?? baseSize)
+      : ROBOT_SIZE;
+    this.sprite =
+      hasCustomSprite && customKey !== undefined
+        ? scene.add
+            .image(x, y, customKey, 0)
+            .setDisplaySize(spriteWidth, spriteHeight)
+            .setDepth(DEPTH.robotSprite)
+        : hasDefaultSprite
+          ? scene.add
+              .image(x, y, TINY_FACTORY.key, options.spriteFrame)
+              .setDisplaySize(ROBOT_SIZE, ROBOT_SIZE)
+              .setDepth(DEPTH.robotSprite)
+          : null;
+    this.spriteFrameCount = hasCustomSprite
+      ? (options.spriteFrameCount ?? 1)
+      : 1;
+    this.frameDuration = options.frameDuration ?? 200;
+    if (this.spriteFrameCount > 1 && this.sprite !== null) {
+      this.scene.events.on(Scenes.Events.UPDATE, this.onSceneUpdate, this);
+    }
     this.label = scene.add
       .text(x, y, '', { ...LABEL_STYLE, fontSize: HALL.robotLabelFontSize })
       .setOrigin(0.5, this.compactLabel ? 1 : 0)
       .setDepth(DEPTH.robotLabel);
-    const ringSize = ROBOT_SIZE + ROBOT_FX.glowPadding * 2;
+    const ringSize = baseSize + ROBOT_FX.glowPadding * 2;
     this.ring = scene.add
       .rectangle(
         x,
@@ -236,13 +278,39 @@ export class HallRobotView {
     });
   }
 
+  /** Mengaktifkan atau menjeda animasi frame spritesheet (kembali ke frame 0 saat berhenti). */
+  setAnimating(active: boolean): void {
+    if (this.animating === active) return;
+    this.animating = active;
+    if (!active && this.sprite !== null && this.spriteFrameCount > 1) {
+      this.animTimer = 0;
+      this.frameIndex = 0;
+      this.sprite.setFrame(0);
+    }
+  }
+
   destroy(): void {
+    if (this.spriteFrameCount > 1 && this.sprite !== null) {
+      this.scene.events.off(Scenes.Events.UPDATE, this.onSceneUpdate, this);
+    }
     this.scene.tweens.killTweensOf(this.progress);
     this.scene.tweens.killTweensOf(this.fade);
     this.box.destroy();
     this.sprite?.destroy();
     this.label.destroy();
     this.ring.destroy();
+  }
+
+  private onSceneUpdate(_time: number, delta: number): void {
+    if (!this.animating || this.sprite === null || this.spriteFrameCount <= 1) {
+      return;
+    }
+    if (this.scene.registry.get(REDUCE_MOTION_KEY) === true) return;
+    this.animTimer += delta;
+    if (this.animTimer < this.frameDuration) return;
+    this.animTimer %= this.frameDuration;
+    this.frameIndex = (this.frameIndex + 1) % this.spriteFrameCount;
+    this.sprite.setFrame(this.frameIndex);
   }
 
   /** Menghentikan semua gerak dan mengembalikan alpha normal. */

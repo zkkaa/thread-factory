@@ -34,6 +34,8 @@ export class BufferView {
   private readonly header: GameObjects.Text;
   private readonly stats: GameObjects.Text;
   private readonly spots: SlotSpot[];
+  private readonly crateWidth: number;
+  private readonly crateHeight: number;
   private readonly bufferId: string;
   private lastEvents: readonly SimEvent[] | null = null;
 
@@ -41,8 +43,23 @@ export class BufferView {
     private readonly scene: Scene,
     private readonly rect: Rect,
     buffer: BufferSnapshot,
+    beltTexture?: string,
   ) {
     this.bufferId = buffer.id;
+    const hasBeltArt =
+      beltTexture !== undefined && scene.textures.exists(beltTexture);
+    if (hasBeltArt && beltTexture !== undefined) {
+      this.track(
+        scene.add
+          .image(
+            rect.x + rect.width / 2,
+            rect.y + rect.height / 2,
+            beltTexture,
+          )
+          .setDisplaySize(rect.width, rect.height)
+          .setDepth(DEPTH.track),
+      );
+    }
     this.panel = this.track(
       scene.add
         .rectangle(
@@ -54,6 +71,7 @@ export class BufferView {
           BELT.panelFillAlpha,
         )
         .setStrokeStyle(BELT.panelStrokeWidth, BELT.panelStroke)
+        .setVisible(!hasBeltArt)
         .setDepth(DEPTH.track),
     );
     this.header = this.track(
@@ -76,28 +94,48 @@ export class BufferView {
         .setOrigin(0.5)
         .setDepth(DEPTH.slot),
     );
-    this.drawFlowArrows();
+    if (!hasBeltArt) this.drawFlowArrows();
 
-    this.spots = layoutSlots(rect, buffer, {
+    const defaultSpots = layoutSlots(rect, buffer, {
       padding: BELT.padding,
       gap: BELT.gap,
       maxSize: BELT.maxSlotSize,
       headerHeight: BELT.headerHeight,
       footerHeight: BELT.footerHeight,
     });
+    const artCentersX = [0.38255, 0.50549, 0.62843];
+    if (hasBeltArt && defaultSpots.length === artCentersX.length) {
+      const artWidth = rect.width * (131 / 1456);
+      const artHeight = rect.height * (156 / 720);
+      const artY = rect.y + rect.height * 0.47708;
+      this.spots = defaultSpots.map((spot, index) => ({
+        ...spot,
+        x: rect.x + rect.width * (artCentersX[index] ?? 0.5),
+        y: artY,
+        size: artWidth,
+      }));
+      this.crateWidth = artWidth;
+      this.crateHeight = artHeight;
+    } else {
+      this.spots = defaultSpots;
+      const fallbackSize = (defaultSpots[0]?.size ?? BELT.maxSlotSize) * 0.8;
+      this.crateWidth = fallbackSize;
+      this.crateHeight = fallbackSize;
+    }
     const hasTexture = scene.textures.exists(TINY_FACTORY.key);
     for (const spot of this.spots) {
       const box = this.track(
         scene.add
           .rectangle(spot.x, spot.y, spot.size, spot.size, BELT.slotEmpty)
           .setStrokeStyle(BELT.slotStrokeWidth, BELT.slotStroke)
+          .setVisible(!hasBeltArt)
           .setDepth(DEPTH.segment),
       );
       const crate = hasTexture
         ? this.track(
             scene.add
               .image(spot.x, spot.y, TINY_FACTORY.key, TINY_FRAMES.crate)
-              .setDisplaySize(spot.size * 0.8, spot.size * 0.8)
+              .setDisplaySize(this.crateWidth, this.crateHeight)
               .setDepth(DEPTH.slot),
           )
         : null;
@@ -175,13 +213,14 @@ export class BufferView {
   private makeCrate(
     x: number,
     y: number,
-    size: number,
+    width: number,
+    height = width,
   ): GameObjects.Image | GameObjects.Rectangle {
     const crate = this.scene.textures.exists(TINY_FACTORY.key)
       ? this.scene.add
           .image(x, y, TINY_FACTORY.key, TINY_FRAMES.crate)
-          .setDisplaySize(size, size)
-      : this.scene.add.rectangle(x, y, size, size, BELT.slotFilled);
+          .setDisplaySize(width, height)
+      : this.scene.add.rectangle(x, y, width, height, BELT.slotFilled);
     return crate.setDepth(DEPTH.robotFx);
   }
 
@@ -192,14 +231,19 @@ export class BufferView {
     if (this.reduceMotion || target === undefined || first === undefined) {
       return;
     }
-    const size = target.size * 0.8;
     const startX = this.rect.x + BELT.padding;
-    const crate = this.makeCrate(startX, target.y, size);
+    const crate = this.makeCrate(
+      startX,
+      target.y,
+      this.crateWidth,
+      this.crateHeight,
+    );
     this.effects.add(crate);
     this.scene.tweens.add({
       targets: crate,
       x: target.x,
-      duration: Math.max(durationMs, BELT.minFxMs),
+      duration: Math.max(durationMs, 100),
+      ease: 'Linear',
       onComplete: () => {
         this.effects.delete(crate);
         crate.destroy();
@@ -211,11 +255,15 @@ export class BufferView {
   private playTaken(durationMs: number): void {
     const last = this.spots[this.spots.length - 1];
     if (this.reduceMotion || last === undefined) return;
-    const size = last.size * 0.8;
-    const crate = this.makeCrate(last.x, last.y, size);
+    const crate = this.makeCrate(
+      last.x,
+      last.y,
+      this.crateWidth,
+      this.crateHeight,
+    );
     this.fade(
       crate,
-      { x: this.rect.x + this.rect.width + size },
+      { x: this.rect.x + this.rect.width + this.crateWidth },
       durationMs,
     );
   }
@@ -224,8 +272,12 @@ export class BufferView {
   private playOverflow(durationMs: number): void {
     const first = this.spots[0];
     if (this.reduceMotion || first === undefined) return;
-    const size = first.size * 0.8;
-    const crate = this.makeCrate(first.x, first.y, size);
+    const crate = this.makeCrate(
+      first.x,
+      first.y,
+      this.crateWidth,
+      this.crateHeight,
+    );
     const label = this.scene.add
       .text(first.x, first.y - first.size, 'OVERFLOW!', {
         ...TEXT_STYLE,
