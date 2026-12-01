@@ -58,8 +58,6 @@ export const TIER_BACKGROUND: readonly string[] = [
   'world/signal-lamp-green.png',
   'world/signal-lamp-red.png',
   'world/storage-rack.png',
-  'world/robot-biru.png',
-  'world/robot-merah.png',
   // Popup hasil dan HUD
   'ui/ribbon-benar.png',
   'ui/ribbon-salah.png',

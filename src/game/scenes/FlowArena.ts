@@ -41,12 +41,14 @@ interface RobotEntry {
   id: string;
   view: HallRobotView;
 }
+import { planFlowMove } from '../flowRoute';
 
 /** Semua tekstur yang dipakai mode bergambar sudah termuat. */
 function artReady(scene: Scene, art: FlowArt | undefined): art is FlowArt {
   if (art === undefined) return false;
   return [
     HALL_ART.gate.key,
+    HALL_ART.column.key,
     DESK_ART.assembler.key,
     DESK_ART.packer.key,
     DESK_ART.signalBox.key,
@@ -87,6 +89,8 @@ export class FlowArena {
   private seats: FlowSeats = { hall: new Map(), stock: new Map() };
   /** Zona tiap perakit pada pembaruan sebelumnya (untuk memudar saat kembali ke A). */
   private zones = new Map<string, FlowZone>();
+    /** Titik tiap perakit pada pembaruan sebelumnya (asal rute jalan). */
+  private points = new Map<string, Point>();
   private signaled = false;
 
   private readonly hallPanel: GameObjects.Rectangle;
@@ -245,6 +249,7 @@ export class FlowArena {
     const placement = this.placement(snapshot);
     this.seats = placement.seats;
     this.zones = new Map(placement.robots.map((r) => [r.id, r.zone]));
+    this.points = new Map(placement.spots);
     let assemblerIndex = 0;
     for (const thread of snapshot.threads) {
       if (thread.id === layout.packerId) continue;
@@ -302,17 +307,23 @@ export class FlowArena {
       if (thread === undefined) continue;
       const spot = placement.spots.get(id);
       const zone = placement.robots.find((r) => r.id === id)?.zone;
-      if (spot !== undefined) {
-        if (this.zones.get(id) === 'stock' && zone === 'work') {
-          view.respawn(spot, durationMs);
-        } else {
-          view.moveTo(spot, durationMs);
-        }
+      if (spot !== undefined && zone !== undefined) {
+        const fromZone = this.zones.get(id);
+        const fromPoint = this.points.get(id);
+        const move = planFlowMove(
+          this.art === null ? undefined : layout.art?.route,
+          fromZone !== undefined && fromPoint !== undefined
+            ? { zone: fromZone, point: fromPoint }
+            : null,
+          { zone, point: spot },
+        );
+        if (move.kind === 'respawn') view.respawn(spot, durationMs);
+        else if (move.kind === 'walk') view.walk(move.points, durationMs);
       }
       view.update(thread, overflow.has(id));
     }
     this.zones = new Map(placement.robots.map((r) => [r.id, r.zone]));
-
+    this.points = new Map(placement.spots);
     // B: aula dan pintu kartu.
     const occupancy = snapshot.areaOccupancy[layout.area] ?? 0;
     const crowded = occupancy > this.capacity;
@@ -431,6 +442,15 @@ export class FlowArena {
   /** Gambar statis dan lengan; dipanggil sebelum robot dibuat agar di bawah robot. */
   private buildArt(scene: Scene, layout: FlowLayout, art: FlowArt): ArtParts {
     const { gate } = art;
+    if (art.column !== undefined) {
+      this.track(
+        scene.add
+          .image(art.column.x, art.column.y, HALL_ART.column.key)
+          .setOrigin(0, 0)
+          .setScale(art.column.scale)
+          .setDepth(DEPTH.segment - 0.7),
+      );
+    }
     // Sabuk dahulu (paling bawah), lalu gerbang, lalu lengan perakit di depan.
     if (scene.textures.exists(ROAD_STRAIGHT.key)) {
       for (const belt of art.belts) {

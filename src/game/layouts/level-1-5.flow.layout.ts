@@ -35,7 +35,10 @@ export const flow1_5: FlowLayout = {
   stockSpan: { start: 4, end: 6 },
 
   workZone: { x: 355, y: 140, width: 115, height: 430 },
-  workSpots: grid([380, 440], ROWS),
+     workSpots: [181, 221, 261, 301, 341, 381, 421, 461].map((y) => ({
+    x: 408,
+    y,
+  })),
 
   hallZone: { x: 505, y: 140, width: 255, height: 430 },
   // Empat pertama di lajur (indeks 0 dan 1 paling dekat gerbang), empat
@@ -56,8 +59,8 @@ export const flow1_5: FlowLayout = {
     { x: 735, y: 381 },
   ],
   overflowSpots: [
-    { x: 735, y: 251 },
-    { x: 735, y: 449 },
+    { x: 735, y: 243 },
+    { x: 735, y: 441 },
     { x: 675, y: 251 },
     { x: 675, y: 449 },
     { x: 735, y: 509 },
@@ -88,17 +91,50 @@ export const flow1_5: FlowLayout = {
     storage: { center: { x: 1197, y: 525 }, scale: 0.55 },
         // Dua lajur keluar dari A (y 233 dan 467), tiap lajur dua belokan (S),
     // lalu lurus di y 311 dan 389 sampai tepi zona B (x 760).
+        // Dua lajur sampai x 770, tiap lajur belok ke tengah (x 809), lalu satu
+    // jalan lurus di y 350 sampai gerbang mutex (x 890).
     belts: [
-      { x: 544, y: 292, width: 216, height: 38 },
-      { x: 544, y: 370, width: 216, height: 38 },
+      { x: 544, y: 292, width: 226, height: 38 },
+      { x: 544, y: 370, width: 226, height: 38 },
+      { x: 790, y: 331, width: 100, height: 38 },
     ],
     corners: [
-      // Lajur atas: turun, lalu belok kanan.
+      // A ke B: lajur atas turun, lajur bawah naik.
       { x: 466, y: 214, corner: 'tr' },
       { x: 486, y: 272, corner: 'bl' },
-      // Lajur bawah: naik, lalu belok kanan.
       { x: 466, y: 428, corner: 'br' },
       { x: 486, y: 370, corner: 'tl' },
+      // B ke C: kedua lajur belok ke tengah.
+      { x: 770, y: 292, corner: 'tr' },
+      { x: 770, y: 350, corner: 'br' },
     ],
+        // Rute robot mengikuti jalan: dari A, turun/naik lewat dua belokan, lurus.
+    route: {
+      spineX: 458,
+      lanes: [
+        {
+          y: 311,
+          approach: [
+            { x: 466, y: 233 },
+            { x: 494, y: 244 },
+            { x: 505, y: 272 },
+            { x: 516, y: 300 },
+            { x: 544, y: 311 },
+          ],
+        },
+        {
+          y: 389,
+          approach: [
+            { x: 466, y: 467 },
+            { x: 494, y: 456 },
+            { x: 505, y: 428 },
+            { x: 516, y: 400 },
+            { x: 544, y: 389 },
+          ],
+        },
+      ],
+    },
+        // Kolom pijakan hall-slots.png: skala 0.5, nozel berakhir di x sekitar 480.
+       column: { x: 372, y: 160, scale: 0.39 },
   },
 };
