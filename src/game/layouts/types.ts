@@ -436,6 +436,8 @@ export interface FlowArt {
   packerArmScale: number;
   /** Rak penyimpanan di zona selesai. */
   storage: { center: Point; scale: number };
+  /** Sabuk jalan (ubin road-straight) di bawah robot; tinggi tiap sabuk 64. */
+  belts: Rect[];
 }
 
 export type ArenaLayout =

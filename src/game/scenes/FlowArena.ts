@@ -12,6 +12,7 @@ import { armFrame } from '../armFrames';
 import {
   DESK_ART,
   HALL_ART,
+  ROAD_STRAIGHT,
   gateLampOffsets,
   robotFrameFor,
 } from '../assetManifest';
@@ -151,12 +152,14 @@ export class FlowArena {
             .setVisible(art === undefined),
         ),
       );
-      this.text(
+            this.text(
         scene,
         p.x,
         p.y - HALL.machineSize / 2 - HALL.machineLabelGap,
         HALL.machineFontSize,
-      ).setText(`Mesin ${index + 1}`);
+      )
+        .setText(`Mesin ${index + 1}`)
+        .setVisible(art === undefined);
     });
     this.hallDoor = this.bar(scene, layout.hallDoor).setVisible(
       art === undefined,
@@ -164,7 +167,7 @@ export class FlowArena {
     this.hallDoorLabel = this.text(
       scene,
       layout.hallDoor.x,
-      layout.hallDoor.y - HALL.doorLength / 2 - HALL.doorLabelGap,
+      layout.hallDoor.y - 120,
       HALL.doorLabelFontSize,
     );
 
@@ -245,11 +248,12 @@ export class FlowArena {
       if (thread.id === layout.packerId) continue;
       const rounds =
         level.threads.find((def) => def.id === thread.id)?.repeat ?? 1;
-      const view = new HallRobotView(scene, thread, {
-        start:
+    const view = new HallRobotView(scene, thread, {
+      start:
           placement.spots.get(thread.id) ?? layout.workSpots[0] ?? packerSpot,
         spriteFrame: robotFrameFor(assemblerIndex),
         totalRounds: rounds,
+        compactLabel: true,
       });
       this.robots.push({ id: thread.id, view });
       assemblerIndex += 1;
@@ -263,7 +267,8 @@ export class FlowArena {
       spriteFrame: robotFrameFor(indexOfThread(snapshot, layout.packerId)),
       totalRounds: 1,
     });
-
+        // Lengan pengepak sudah menjadi wujud robotnya: kotak robot disembunyikan.
+    if (art !== undefined) this.packerView.setBodyHidden(true);
     this.update(snapshot, tools, [], 0);
   }
 
@@ -423,12 +428,29 @@ export class FlowArena {
 
   /** Gambar statis dan lengan; dipanggil sebelum robot dibuat agar di bawah robot. */
   private buildArt(scene: Scene, layout: FlowLayout, art: FlowArt): ArtParts {
-    const { gate } = art;
+       const { gate } = art;
+    // Sabuk dahulu (paling bawah), lalu gerbang, lalu lengan perakit di depan.
+    if (scene.textures.exists(ROAD_STRAIGHT.key)) {
+      for (const belt of art.belts) {
+        this.track(
+          scene.add
+            .tileSprite(
+              belt.x,
+              belt.y,
+              belt.width,
+              belt.height,
+              ROAD_STRAIGHT.key,
+            )
+            .setOrigin(0, 0)
+            .setDepth(DEPTH.segment - 0.6),
+        );
+      }
+    }
     const gateImage = this.track(
       scene.add
         .image(gate.center.x, gate.center.y, HALL_ART.gate.key)
         .setScale(gate.scale)
-        .setDepth(DEPTH.gate),
+        .setDepth(DEPTH.segment - 0.4),
     );
     const lampCount = Math.max(1, Math.min(3, this.capacity));
     const lamps = gateLampOffsets(lampCount).map((offset) =>
@@ -441,7 +463,7 @@ export class FlowArena {
             HALL_LAMP.off,
           )
           .setStrokeStyle(HALL_LAMP.strokeWidth, HALL_LAMP.stroke)
-          .setDepth(DEPTH.lock)
+          .setDepth(DEPTH.segment - 0.3)
           .setVisible(false),
       ),
     );
@@ -491,14 +513,14 @@ export class FlowArena {
     return { gate: gateImage, lamps, arms, packerArm, lampImage };
   }
 
-  private packerMode(packer: ThreadSnapshot, sleeping: boolean): string {
-    if (packer.state === 'TERMINATED') return 'Selesai mengepak';
-    if (sleeping) return 'TIDUR · WAITING (hemat core)';
+    private packerMode(packer: ThreadSnapshot, sleeping: boolean): string {
+    if (packer.state === 'TERMINATED') return 'Selesai';
+    if (sleeping) return 'TIDUR (zzz)';
     const op = this.effective.find((d) => d.id === packer.id)?.program[
       packer.pc
     ]?.op;
-    if (op === 'SPIN_UNTIL') return 'Mengecek terus · busy waiting';
-    if (packer.state === 'WAITING') return 'Menunggu kunci meja';
+    if (op === 'SPIN_UNTIL') return 'Busy waiting';
+    if (packer.state === 'WAITING') return 'Tunggu kunci';
     return 'Mengepak';
   }
 

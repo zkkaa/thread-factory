@@ -57,19 +57,25 @@ export const flow1_5: FlowLayout = {
   stockSpots: grid([870, 930], ROWS),
 
   packZone: { x: 960, y: 140, width: 115, height: 430 },
-  packerSpot: { x: 1017, y: 330 },
-  lamp: { x: 1017, y: 260 },
+    packerSpot: { x: 1017, y: 345 },
+  lamp: { x: 1017, y: 290 },
   battery: { x: 1010, y: 420 },
 
   doneZone: { x: 1085, y: 140, width: 125, height: 430 },
    doneSpots: grid([1115, 1175], ROWS),
 
   // Penempatan gambar; setel dengan mata dari tangkapan layar.
-  art: {
-    gate: { center: { x: 590, y: 350 }, scale: 0.2 },
+      art: {
+    // Gerbang di belakang (kiri) lengan perakit, membentang di dua lajur.
+    gate: { center: { x: 555, y: 350 }, scale: 0.12 },
     machineArmScale: 0.5,
-    signalBox: { center: { x: 1017, y: 292 }, scale: 0.3 },
-    packerArmScale: 0.5,
-    storage: { center: { x: 1147, y: 200 }, scale: 0.5 },
+    signalBox: { center: { x: 1017, y: 215 }, scale: 0.3 },
+    packerArmScale: 0.8,
+    storage: { center: { x: 1147, y: 350 }, scale: 0.55 },
+    // Dua sabuk sejajar lajur mesin (y tengah 315 dan 385), lebar kelipatan 32.
+    belts: [
+      { x: 440, y: 283, width: 256, height: 64 },
+      { x: 440, y: 353, width: 256, height: 64 },
+    ],
   },
 };
