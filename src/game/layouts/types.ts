@@ -258,7 +258,7 @@ export interface BeltLayout {
   bufferId: string;
   belt: Rect;
   art?: {
-    beltTexture: string;
+    beltTexture?: string;
     producerSheet: BeltSheetArt;
     consumerSheet: BeltSheetArt;
     robotSize: number;

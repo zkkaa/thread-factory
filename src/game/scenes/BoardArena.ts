@@ -117,8 +117,10 @@ export class BoardArena {
     const { board } = layout;
     this.compact = board.width < 300;
     const cx = board.x + board.width / 2;
-    this.hasPanelArt = !this.compact && scene.textures.exists(BOARD_ART.panel.key);
-    const totalH = this.hasPanelArt ? board.height + 50 : board.height;
+    this.hasPanelArt = scene.textures.exists(BOARD_ART.panel.key);
+    const totalH = this.hasPanelArt
+      ? board.height + (this.compact ? 42 : 50)
+      : board.height;
 
     this.beamGraphics = scene.add.graphics().setDepth(DEPTH.segment);
     this.objects.push(this.beamGraphics);
@@ -164,25 +166,32 @@ export class BoardArena {
     if (this.compact) {
       this.objects.push(
         scene.add
-          .text(cx, board.y + BULLETIN.titleInset, 'Papan Pengumuman', {
-            ...BOARD_TEXT_STYLE,
-            fontSize: '14px',
-            fontStyle: 'bold',
-          })
+          .text(
+            cx,
+            board.y + (this.hasPanelArt ? 14 : BULLETIN.titleInset),
+            'Papan Pengumuman',
+            {
+              ...BOARD_TEXT_STYLE,
+              fontSize: '13px',
+              fontStyle: 'bold',
+            },
+          )
           .setOrigin(0.5, 0)
           .setDepth(DEPTH.slot),
       );
       this.compactBody = scene.add
-        .text(board.x + 12, board.y + 36, '', {
+        .text(board.x + 14, board.y + (this.hasPanelArt ? 42 : 36), '', {
           ...BOARD_TEXT_STYLE,
           fontSize: '11px',
           align: 'left',
-          wordWrap: { width: board.width - 24 },
+          lineSpacing: 4,
+          wordWrap: { width: board.width - 28 },
         })
         .setDepth(DEPTH.slot);
       this.objects.push(this.compactBody);
     } else {
-      const pad = this.hasPanelArt ? 24 : 16;
+      const slim = board.height < 320;
+      const pad = this.hasPanelArt ? (slim ? 18 : 24) : 16;
       const innerW = board.width - pad * 2;
 
       // Header: Judul + Pill Versi
@@ -190,11 +199,11 @@ export class BoardArena {
         scene.add
           .text(
             board.x + pad,
-            board.y + (this.hasPanelArt ? 18 : 14),
+            board.y + (this.hasPanelArt ? (slim ? 12 : 18) : 14),
             'Papan Pengumuman',
             {
               ...BOARD_TEXT_STYLE,
-              fontSize: BULLETIN.titleFontSize,
+              fontSize: slim ? '13px' : BULLETIN.titleFontSize,
               fontStyle: 'bold',
             },
           )
@@ -202,10 +211,10 @@ export class BoardArena {
           .setDepth(DEPTH.slot),
       );
 
-      const verW = 86;
-      const verH = this.hasPanelArt ? 20 : 24;
+      const verW = slim ? 70 : 86;
+      const verH = this.hasPanelArt ? (slim ? 17 : 20) : 24;
       const verX = board.x + board.width - pad - verW / 2;
-      const verY = board.y + (this.hasPanelArt ? 26 : 23);
+      const verY = board.y + (this.hasPanelArt ? (slim ? 19 : 26) : 23);
       this.versionBg = scene.add
         .rectangle(verX, verY, verW, verH, BULLETIN.cardFill, 1)
         .setStrokeStyle(1, BULLETIN.panelStroke)
@@ -213,7 +222,7 @@ export class BoardArena {
       this.versionText = scene.add
         .text(verX, verY, 'Versi 0', {
           ...BOARD_MONO_STYLE,
-          fontSize: '12px',
+          fontSize: slim ? '10px' : '12px',
           color: '#fde68a',
         })
         .setOrigin(0.5)
@@ -221,13 +230,13 @@ export class BoardArena {
       this.objects.push(this.versionBg, this.versionText);
 
       // Pill Kebijakan Kunci Papan
-      const polY = board.y + 54;
+      const polY = board.y + (slim ? 42 : 54);
       this.policyBg = scene.add
         .rectangle(
           cx,
           polY,
           innerW,
-          this.hasPanelArt ? 20 : 24,
+          this.hasPanelArt ? (slim ? 17 : 20) : 24,
           BULLETIN.policyNoneFill,
           0.95,
         )
@@ -236,7 +245,7 @@ export class BoardArena {
       this.policyText = scene.add
         .text(cx, polY, 'Kunci: Belum dipasang', {
           ...BOARD_TEXT_STYLE,
-          fontSize: '12px',
+          fontSize: slim ? '10px' : '12px',
           fontStyle: 'bold',
         })
         .setOrigin(0.5)
@@ -244,10 +253,10 @@ export class BoardArena {
       this.objects.push(this.policyBg, this.policyText);
 
       // 3 Kartu Metrik (Bacaan, Setengah Jadi, Tabrakan)
-      const cardGap = 8;
+      const cardGap = slim ? 6 : 8;
       const cardW = (innerW - cardGap * 2) / 3;
-      const cardH = this.hasPanelArt ? 48 : 54;
-      const cardY = board.y + (this.hasPanelArt ? 105 : 104);
+      const cardH = this.hasPanelArt ? (slim ? 39 : 48) : 54;
+      const cardY = board.y + (this.hasPanelArt ? (slim ? 82 : 105) : 104);
       this.metricReads = this.createCard(
         board.x + pad + cardW / 2,
         cardY,
@@ -271,9 +280,9 @@ export class BoardArena {
       );
 
       // Indikator status penulisan dua langkah
-      const writeY = board.y + 148;
+      const writeY = board.y + (slim ? 116 : 148);
       this.writeTrack = scene.add
-        .rectangle(board.x + pad, writeY, innerW, 18, BULLETIN.cardFill, 1)
+        .rectangle(board.x + pad, writeY, innerW, 16, BULLETIN.cardFill, 1)
         .setOrigin(0, 0)
         .setStrokeStyle(1, BULLETIN.cardStroke)
         .setDepth(DEPTH.slot);
@@ -282,7 +291,7 @@ export class BoardArena {
           board.x + pad + 1,
           writeY + 1,
           innerW - 2,
-          16,
+          14,
           BULLETIN.writerBeam,
           0.35,
         )
@@ -290,9 +299,9 @@ export class BoardArena {
         .setDepth(DEPTH.slot)
         .setVisible(false);
       this.writeLabel = scene.add
-        .text(cx, writeY + 9, 'Papan utuh · Siap dibaca', {
+        .text(cx, writeY + 8, 'Papan utuh · Siap dibaca', {
           ...BOARD_TEXT_STYLE,
-          fontSize: '11px',
+          fontSize: '10px',
           color: '#94a3b8',
         })
         .setOrigin(0.5)
@@ -300,13 +309,13 @@ export class BoardArena {
       this.objects.push(this.writeTrack, this.writeFill, this.writeLabel);
 
       // Slot aktif & antrean
-      const rowStart = board.y + (this.hasPanelArt ? 178 : 182);
-      const rowStep = this.hasPanelArt ? 26 : 28;
+      const rowStart = board.y + (this.hasPanelArt ? (slim ? 140 : 178) : 182);
+      const rowStep = this.hasPanelArt ? (slim ? 21 : 26) : 28;
       const mkRow = (offset: number, color: string): GameObjects.Text => {
         const txt = scene.add
           .text(board.x + pad, rowStart + offset * rowStep, '', {
             ...BOARD_TEXT_STYLE,
-            fontSize: '13px',
+            fontSize: slim ? '11px' : '13px',
             color,
             wordWrap: { width: innerW },
           })
@@ -322,22 +331,25 @@ export class BoardArena {
 
     // Bar Batas Tunggu Penulis (Starvation) di bagian bawah bingkai / bawah papan
     const bars = layout.writerIds.length;
-    const barPad = this.hasPanelArt ? 24 : 0;
+    const barPad = this.hasPanelArt ? (this.compact ? 12 : 24) : 0;
+    const barGap = this.compact ? 6 : BULLETIN.patienceBarGap;
     const barAreaW = board.width - barPad * 2;
     const barWidth =
-      (barAreaW - BULLETIN.patienceBarGap * (bars - 1)) / Math.max(1, bars);
+      (barAreaW - barGap * (bars - 1)) / Math.max(1, bars);
     const barY = this.hasPanelArt
-      ? board.y + board.height + 10
+      ? board.y + board.height + (this.compact ? 6 : 10)
       : board.y + board.height + BULLETIN.patienceGap;
-    if (!this.compact) {
+    if (!this.compact || this.hasPanelArt) {
       this.patienceLabel = scene.add
         .text(
           cx,
           this.hasPanelArt ? board.y + board.height - 9 : barY - 2,
-          'Batas Tunggu Penulis (Starvation)',
+          this.compact
+            ? 'Batas Tunggu Penulis'
+            : 'Batas Tunggu Penulis (Starvation)',
           {
             ...BOARD_TEXT_STYLE,
-            fontSize: this.hasPanelArt ? '10px' : '11px',
+            fontSize: this.hasPanelArt ? (this.compact ? '9px' : '10px') : '11px',
             fontStyle: this.hasPanelArt ? 'bold' : 'normal',
             color: this.hasPanelArt ? '#fef08a' : '#94a3b8',
             stroke: this.hasPanelArt ? '#0f172a' : undefined,
@@ -350,7 +362,7 @@ export class BoardArena {
     }
 
     layout.writerIds.forEach((_, i) => {
-      const x = board.x + barPad + i * (barWidth + BULLETIN.patienceBarGap);
+      const x = board.x + barPad + i * (barWidth + barGap);
       const track = scene.add
         .rectangle(
           x,
@@ -375,7 +387,7 @@ export class BoardArena {
       const text = scene.add
         .text(x + barWidth / 2, barY + BULLETIN.patienceHeight / 2, '', {
           ...BOARD_MONO_STYLE,
-          fontSize: BULLETIN.patienceFontSize,
+          fontSize: this.compact ? '10px' : BULLETIN.patienceFontSize,
         })
         .setOrigin(0.5)
         .setDepth(DEPTH.slot);

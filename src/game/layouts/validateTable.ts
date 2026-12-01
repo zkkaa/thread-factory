@@ -1,12 +1,12 @@
 import type { LevelDefinition } from '../../levels/types';
 import { HALL, HUD_SAFE } from '../theme';
-import type { Point, TableLayout } from './types';
+import type { Point, Rect, TableLayout } from './types';
 
-const inSafe = (p: Point): boolean =>
-  p.x >= HUD_SAFE.x &&
-  p.x <= HUD_SAFE.x + HUD_SAFE.width &&
-  p.y >= HUD_SAFE.y &&
-  p.y <= HUD_SAFE.y + HUD_SAFE.height;
+const inSafe = (p: Point, safe: Rect): boolean =>
+  p.x >= safe.x &&
+  p.x <= safe.x + safe.width &&
+  p.y >= safe.y &&
+  p.y <= safe.y + safe.height;
 
 function smallestGap(points: readonly Point[]): number {
   let smallest = Infinity;
@@ -25,6 +25,7 @@ function smallestGap(points: readonly Point[]): number {
 export function validateTableLayout(
   layout: TableLayout,
   level: LevelDefinition,
+  safe: Rect = HUD_SAFE,
 ): string[] {
   const errors: string[] = [];
   const threadIds = level.threads.map((t) => t.id);
@@ -56,12 +57,12 @@ export function validateTableLayout(
     { x: center.x - radius, y: center.y - radius },
     { x: center.x + radius, y: center.y + radius },
   ];
-  if (corners.some((p) => !inSafe(p)))
+  if (corners.some((p) => !inSafe(p, safe)))
     errors.push('meja di luar area aman HUD');
-  if (layout.seats.some((p) => !inSafe(p))) {
+  if (layout.seats.some((p) => !inSafe(p, safe))) {
     errors.push('teknisi di luar area aman HUD');
   }
-  if (layout.forks.some((p) => !inSafe(p))) {
+  if (layout.forks.some((p) => !inSafe(p, safe))) {
     errors.push('kunci di luar area aman HUD');
   }
 
