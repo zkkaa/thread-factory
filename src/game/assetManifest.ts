@@ -29,7 +29,28 @@ export const HALL_ART = {
   column: { key: 'hall-slots', path: 'world/hall-slots.png' },
   gate: { key: 'hall-gate', path: 'world/hall-gate.png' },
 } as const;
+/**
+ * Offset tiga lampu gerbang Kartu Akses dari PUSAT sprite gerbang, dalam piksel
+ * berkas asli (440x638). Diturunkan dari layout 1-3: lampu di (766, 800, 834,
+ * y 241) untuk gerbang berpusat (800, 352) pada skala 0.502.
+ */
+const GATE_LAMP_DY = -221;
 
+/** Posisi lampu relatif terhadap pusat gerbang untuk `count` lampu (1 sampai 3). */
+export function gateLampOffsets(count: number): { dx: number; dy: number }[] {
+  if (count <= 1) return [{ dx: -1, dy: GATE_LAMP_DY }];
+  if (count === 2) {
+    return [
+      { dx: -35, dy: GATE_LAMP_DY },
+      { dx: 33, dy: GATE_LAMP_DY },
+    ];
+  }
+  return [
+    { dx: -69, dy: GATE_LAMP_DY },
+    { dx: -1, dy: GATE_LAMP_DY },
+    { dx: 67, dy: GATE_LAMP_DY },
+  ];
+}
 /**
  * Deretan frame berukuran seragam tetapi tidak harus persegi (lengan robot
  * Level 1-4). Dimuat apa adanya lewat load.spritesheet, tanpa pembesaran.

@@ -97,8 +97,8 @@ export class HallRobotView {
   private fading = false;
   /** Alpha dasar menurut state (READY dibekukan = pudar). */
   private baseAlpha = 1;
-  private bodyVisible = true;
-  
+  /** True bila badan robot disembunyikan (label tetap tampil). */
+  private bodyHidden = false;
 
   constructor(scene: Scene, thread: ThreadSnapshot, options: HallRobotOptions) {
     this.scene = scene;
@@ -197,7 +197,7 @@ export class HallRobotView {
         COLORS.robotBorder,
       );
     }
-    this.ring.setVisible(fx.glow && this.bodyVisible);
+    this.ring.setVisible(fx.glow && !this.bodyHidden);
 
     if (this.compactLabel) {
       this.label.setText(overflow ? `${thread.id}!` : thread.id);
@@ -219,6 +219,13 @@ export class HallRobotView {
   /** Berpindah lurus ke `point` dalam `durationMs`; gerak lama dihentikan dulu. */
   moveTo(point: Point, durationMs: number): void {
     this.walk([point], durationMs);
+  }
+    /** Menyembunyikan pelat, sprite, dan cincin; label tetap tampil. */
+  setBodyHidden(hidden: boolean): void {
+    this.bodyHidden = hidden;
+    this.box.setVisible(!hidden);
+    this.sprite?.setVisible(!hidden);
+    if (hidden) this.ring.setVisible(false);
   }
 
   /**
@@ -290,17 +297,14 @@ export class HallRobotView {
     }
   }
 
-    /**
+  /**
    * Menyembunyikan pelat, sprite bawaan, dan cincin sorot. Dipakai arena yang
    * menggambar robotnya sendiri (Level 2-3); label teks tetap tampil.
    */
   hideBody(): void {
-    this.bodyVisible = false;
-    this.box.setVisible(false);
-    this.sprite?.setVisible(false);
-    this.ring.setVisible(false);
+    this.setBodyHidden(true);
   }
-  
+
   destroy(): void {
     if (this.spriteFrameCount > 1 && this.sprite !== null) {
       this.scene.events.off(Scenes.Events.UPDATE, this.onSceneUpdate, this);

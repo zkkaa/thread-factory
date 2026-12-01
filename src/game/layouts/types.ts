@@ -420,6 +420,51 @@ export interface FlowLayout {
   doneZone: Rect;
   /** Satu titik per perakit (urut thread). */
   doneSpots: Point[];
+    /** Gambar dan sprite; bila kosong, arena memakai panel polos. */
+  art?: FlowArt | undefined;
+  
+}
+/** Gambar arena alur Level 1-5 (opsional; tanpa ini arena memakai panel polos). */
+/** Jalan robot dari zona A lewat zona B sampai gerbang papan stok (data, bukan kode). */
+export interface FlowRoute {
+  /** Sumbu x di zona A tempat robot berjalan naik atau turun ke lajurnya. */
+  spineX: number;
+  /**
+   * Satu per lajur. `y` = sumbu lajur lurus. `approach` = titik tengah jalan
+   * dari tepi A sampai awal lajur lurus. `leave` = titik tengah jalan dari
+   * ujung lajur (sesudah lengan perakit) sampai titik gabung.
+   */
+  lanes: {
+    y: number;
+    approach: Point[];
+    leave?: Point[] | undefined;
+  }[];
+  /** Titik tempat dua lajur menyatu menjadi satu jalan menuju papan stok. */
+  merge?: Point | undefined;
+  /** Pusat gerbang mutex; robot melewatinya saat masuk area kritis. */
+  gate?: Point | undefined;
+}
+export interface FlowArt {
+  /** Pusat gerbang kartu (biasanya sama dengan hallDoor) dan skalanya. */
+  gate: { center: Point; scale: number };
+  /** Skala lengan perakit yang dipasang di tiap titik mesin. */
+  machineArmScale: number;
+  /** Kotak sinyal di zona pengepak. */
+  signalBox: { center: Point; scale: number };
+  /** Skala lengan pengepak yang dipasang di packerSpot. */
+  packerArmScale: number;
+  /** Rak penyimpanan di zona selesai. */
+  storage: { center: Point; scale: number };
+  /** Sabuk jalan (ubin road-straight) di bawah robot; tinggi tiap sabuk 64. */
+  belts: Rect[];
+  /** Ubin belokan 96x96 (kiri-atas = sudut kotak). tl/tr/bl/br = sudut jalan. */
+  corners: { x: number; y: number; corner: 'tl' | 'tr' | 'bl' | 'br' }[];
+    /** Skala ubin jalan (1 = ukuran ROAD di theme.ts). */
+  roadScale: number;
+    /** Kolom pijakan robot di zona A (kiri atas gambar + skala). Kosong = tanpa gambar. */
+  column?: ArtPlacement | undefined;
+    /** Rute robot mengikuti jalan; kosong = robot berjalan lurus. */
+  route?: FlowRoute | undefined;
 }
 
 export type ArenaLayout =
