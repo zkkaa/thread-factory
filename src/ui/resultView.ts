@@ -216,19 +216,30 @@ export function deriveResultView(
   }
 
   let keyFigure: ResultView['keyFigure'];
+  const isBoardLevel = level.resources.some((r) => r.kind === 'board');
   if (verdictMode) {
     // Bukan "aman = aman": level vonis tidak punya angka untuk dibandingkan,
     // jadi `display` menyebut keadaannya langsung.
+    const boardFailText =
+      snapshot.inconsistentReadCount > 0
+        ? 'Data setengah jadi'
+        : snapshot.writeConflictCount > 0
+          ? 'Tabrakan tulis'
+          : 'Penulis kelaparan';
     keyFigure = {
       label: 'Status',
       actual: result.ok ? 'aman' : 'bermasalah',
       target: 'aman',
       match: result.ok,
-      display: !result.ok
-        ? 'Macet'
-        : rescued
-          ? `Pulih (${preemptions}× rampas kunci)`
-          : 'Tanpa deadlock',
+      display: isBoardLevel
+        ? result.ok
+          ? 'Papan aman'
+          : boardFailText
+        : !result.ok
+          ? 'Macet'
+          : rescued
+            ? `Pulih (${preemptions}× rampas kunci)`
+            : 'Tanpa deadlock',
     };
   } else if (area !== null) {
     keyFigure = {
