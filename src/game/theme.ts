@@ -636,3 +636,19 @@ export const DESK_FLOW = {
   /** Titik ambil: dari tepi kiri sprite pengepak ke kanan. */
   pickupInset: 4,
 } as const;
+
+/** Gambar arena meja bundar (Level 2-3). Setel dari tangkapan layar bila terlalu besar atau kecil. */
+export const TABLE_ART = {
+  /** Lebar gambar meja = diameter meja di layout x pengali ini. */
+  tableScale: 1.15,
+  /** Tinggi gambar teknisi (piksel). */
+  technicianHeight: 56,
+  /** Tinggi gambar kunci inggris (piksel). */
+  forkHeight: 44,
+  /** Seberapa jauh kunci bergeser ke pemegangnya (0 = di meja, 1 = di teknisi). */
+  forkHeldShift: 0.55,
+  /** Alas elips berwarna state di kaki teknisi. */
+  baseWidth: 40,
+  baseHeight: 12,
+  baseDrop: 24,
+} as const;
