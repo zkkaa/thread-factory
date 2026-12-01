@@ -652,3 +652,12 @@ export const TABLE_ART = {
   baseHeight: 12,
   baseDrop: 24,
 } as const;
+/** Bingkai area kritis Level 1-5 (zona papan stok). */
+export const CRITICAL_AREA = {
+  fillAlpha: 0.08,
+  strokeWidth: 2,
+  labelInset: 14,
+  labelFontSize: '11px',
+  labelColor: '#fde68a',
+  label: 'AREA KRITIS',
+} as const;

@@ -139,7 +139,11 @@ export function assignFlowSpots(
     spots.set(robot.id, pick(layout.stockQueueSpots, place, 'antrean mutex'));
   });
 
-  const hallSpots = [...layout.machines, ...layout.overflowSpots];
+  const hallDy = layout.hallSpotDy ?? 0;
+  const hallSpots = [...layout.machines, ...layout.overflowSpots].map((p) => ({
+    x: p.x,
+    y: p.y + hallDy,
+  }));
   const hallSeats = seatInHall(
     inZone('hall').map((r) => r.id),
     previous.hall,
