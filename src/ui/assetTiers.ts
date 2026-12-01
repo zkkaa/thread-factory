@@ -58,6 +58,14 @@ export const TIER_BACKGROUND: readonly string[] = [
   'world/signal-lamp-green.png',
   'world/signal-lamp-red.png',
   'world/storage-rack.png',
+  // Aset tambahan arena meja
+  'world/kunci-inggris.png',
+  'world/meja-bundar.png',
+  'world/teknisi-1.png',
+  'world/teknisi-2.png',
+  'world/teknisi-3.png',
+  'world/teknisi-4.png',
+  'world/teknisi-5.png',
   // Popup hasil dan HUD
   'ui/ribbon-benar.png',
   'ui/ribbon-salah.png',

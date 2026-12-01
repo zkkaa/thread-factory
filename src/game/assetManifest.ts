@@ -228,12 +228,61 @@ export const ROBOT_IMAGE_RED: ImageSpec = {
   scale: 1,
 };
 
+
+/** Aset Level 2-3: lima teknisi, meja bundar, dan kunci inggris. */
+export const TECHNICIAN_ART: readonly ImageSpec[] = [
+  {
+    key: 'teknisi-1',
+    sourceKey: 'teknisi-1-src',
+    path: 'world/teknisi-1.png',
+    scale: 1,
+  },
+  {
+    key: 'teknisi-2',
+    sourceKey: 'teknisi-2-src',
+    path: 'world/teknisi-2.png',
+    scale: 1,
+  },
+  {
+    key: 'teknisi-3',
+    sourceKey: 'teknisi-3-src',
+    path: 'world/teknisi-3.png',
+    scale: 1,
+  },
+  {
+    key: 'teknisi-4',
+    sourceKey: 'teknisi-4-src',
+    path: 'world/teknisi-4.png',
+    scale: 1,
+  },
+  {
+    key: 'teknisi-5',
+    sourceKey: 'teknisi-5-src',
+    path: 'world/teknisi-5.png',
+    scale: 1,
+  },
+  {
+    key: 'meja-bundar',
+    sourceKey: 'meja-bundar-src',
+    path: 'world/meja-bundar.png',
+    scale: 1,
+  },
+  {
+    key: 'kunci-inggris',
+    sourceKey: 'kunci-inggris-src',
+    path: 'world/kunci-inggris.png',
+    scale: 1,
+  },
+];
+
 export const IMAGES: readonly ImageSpec[] = [
   ROAD_STRAIGHT,
   ROAD_CURVE,
   ROBOT_IMAGE_BLUE,
   ROBOT_IMAGE_RED,
+  ...TECHNICIAN_ART,
 ];
+
 
 /** Berkas lain yang wajib ada (dicek tes manifest). */
 export const EXTRA_FILES: readonly string[] = [
@@ -249,6 +298,7 @@ export const EXTRA_FILES: readonly string[] = [
   BELT_ART.belt.path,
   ...DESK_STRIPS.map((strip) => strip.path),
   ...DESK_PICTURES.map((picture) => picture.path),
+  ...TECHNICIAN_ART.map((image) => image.path),
 ];
 
 /** Kunci tekstur lantai arena yang dibakar sekali oleh FloorView. */
