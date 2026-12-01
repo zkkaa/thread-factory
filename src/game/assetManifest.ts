@@ -120,14 +120,14 @@ export const BOARD_ART: {
 } = {
   reader: {
     key: 'board-reader',
-    path: 'world/reader-sheet.png',
+    path: 'world/pembaca.png',
     frameWidth: 72,
     frameHeight: 72,
     frames: 4,
   },
   writer: {
     key: 'board-writer',
-    path: 'world/writer-sheet.png',
+    path: 'world/penulis.png',
     frameWidth: 72,
     frameHeight: 72,
     frames: 4,
