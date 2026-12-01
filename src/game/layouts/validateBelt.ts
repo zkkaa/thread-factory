@@ -2,11 +2,11 @@ import type { LevelDefinition } from '../../levels/types';
 import { HUD_SAFE } from '../theme';
 import type { BeltLayout, Point, Rect } from './types';
 
-const rectInSafe = (r: Rect): boolean =>
-  r.x >= HUD_SAFE.x &&
-  r.y >= HUD_SAFE.y &&
-  r.x + r.width <= HUD_SAFE.x + HUD_SAFE.width &&
-  r.y + r.height <= HUD_SAFE.y + HUD_SAFE.height;
+const rectInSafe = (r: Rect, safe: Rect): boolean =>
+  r.x >= safe.x &&
+  r.y >= safe.y &&
+  r.x + r.width <= safe.x + safe.width &&
+  r.y + r.height <= safe.y + safe.height;
 
 const pointInRect = (p: Point, r: Rect): boolean =>
   p.x >= r.x && p.x <= r.x + r.width && p.y >= r.y && p.y <= r.y + r.height;
@@ -15,6 +15,7 @@ const pointInRect = (p: Point, r: Rect): boolean =>
 export function validateBeltLayout(
   layout: BeltLayout,
   level: LevelDefinition,
+  safe: Rect = HUD_SAFE,
 ): string[] {
   const errors: string[] = [];
   if (layout.id !== level.layoutId) {
@@ -67,7 +68,7 @@ export function validateBeltLayout(
     ['zona perakit', layout.producerZone],
     ['zona pengepak', layout.consumerZone],
   ] as const) {
-    if (!rectInSafe(rect)) errors.push(`${name} di luar HUD_SAFE`);
+    if (!rectInSafe(rect, safe)) errors.push(`${name} di luar HUD_SAFE`);
   }
   return errors;
 }

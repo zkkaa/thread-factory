@@ -102,6 +102,13 @@ export function ToolboxHud({ controller, state }: ToolboxHudProps) {
     });
   }
   if (hasSemaphore) {
+    const scope = level.semaphoreScope;
+    const semThreadIds = scope?.threadIds ?? guardedIds;
+    const semTarget =
+      scope !== undefined
+        ? (level.threads.find((t) => scope.threadIds.includes(t.id)) ?? first)
+        : first;
+    const semOps = semTarget.program.map((instruction) => instruction.op);
     tabs.push({
       id: 'semaphore',
       label: 'Kartu Akses',
@@ -109,10 +116,10 @@ export function ToolboxHud({ controller, state }: ToolboxHudProps) {
         <SemaphoreToolbox
           controller={controller}
           state={state}
-          semId={sem.id}
+          semId={scope?.sem ?? sem.id}
           initialValue={sem.initialValue}
-          threadIds={guardedIds}
-          ops={ops}
+          threadIds={semThreadIds}
+          ops={semOps}
         />
       ),
     });

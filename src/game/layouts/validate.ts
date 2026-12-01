@@ -160,6 +160,12 @@ function validateTripleLayout(
     );
   }
 
+  const tripleLeftSafe = {
+    x: 250,
+    y: 80,
+    width: 1010,
+    height: 500,
+  };
   const prefixed = (label: string, componentErrors: string[]): string[] =>
     componentErrors.map((error) => `${label}: ${error}`);
   return [
@@ -169,6 +175,7 @@ function validateTripleLayout(
       validateBeltLayout(
         layout.belt,
         componentLevel(level, layout.belt.id, beltThreadIds),
+        tripleLeftSafe,
       ),
     ),
     ...prefixed(
@@ -183,6 +190,7 @@ function validateTripleLayout(
       validateTableLayout(
         layout.table,
         componentLevel(level, layout.table.id, tableThreadIds),
+        tripleLeftSafe,
       ),
     ),
   ];
