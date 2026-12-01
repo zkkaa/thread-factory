@@ -438,6 +438,10 @@ export interface FlowArt {
   storage: { center: Point; scale: number };
   /** Sabuk jalan (ubin road-straight) di bawah robot; tinggi tiap sabuk 64. */
   belts: Rect[];
+  /** Ubin belokan 96x96 (kiri-atas = sudut kotak). tl/tr/bl/br = sudut jalan. */
+  corners: { x: number; y: number; corner: 'tl' | 'tr' | 'bl' | 'br' }[];
+    /** Skala ubin jalan (1 = ukuran ROAD di theme.ts). */
+  roadScale: number;
 }
 
 export type ArenaLayout =

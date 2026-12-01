@@ -13,6 +13,7 @@ import {
   DESK_ART,
   HALL_ART,
   ROAD_STRAIGHT,
+  ROAD_CURVE,
   gateLampOffsets,
   robotFrameFor,
 } from '../assetManifest';
@@ -32,6 +33,7 @@ import {
   DESK,
   HALL,
   HALL_LAMP,
+  ROAD,
   TEXT_STYLE,
 } from '../theme';
 
@@ -428,7 +430,7 @@ export class FlowArena {
 
   /** Gambar statis dan lengan; dipanggil sebelum robot dibuat agar di bawah robot. */
   private buildArt(scene: Scene, layout: FlowLayout, art: FlowArt): ArtParts {
-       const { gate } = art;
+    const { gate } = art;
     // Sabuk dahulu (paling bawah), lalu gerbang, lalu lengan perakit di depan.
     if (scene.textures.exists(ROAD_STRAIGHT.key)) {
       for (const belt of art.belts) {
@@ -442,6 +444,20 @@ export class FlowArena {
               ROAD_STRAIGHT.key,
             )
             .setOrigin(0, 0)
+            .setTileScale(art.roadScale)
+            .setDepth(DEPTH.segment - 0.6),
+        );
+      }
+    }
+    if (scene.textures.exists(ROAD_CURVE.key)) {
+      const size = Math.round(ROAD.corner * art.roadScale);
+      for (const piece of art.corners) {
+        this.track(
+          scene.add
+            .image(piece.x, piece.y, ROAD_CURVE.key)
+            .setOrigin(0, 0)
+            .setDisplaySize(size, size)
+            .setFlip(piece.corner.endsWith('l'), piece.corner.startsWith('b'))
             .setDepth(DEPTH.segment - 0.6),
         );
       }
