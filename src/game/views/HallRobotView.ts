@@ -97,7 +97,7 @@ export class HallRobotView {
   private fading = false;
   /** Alpha dasar menurut state (READY dibekukan = pudar). */
   private baseAlpha = 1;
-    /** True bila badan robot disembunyikan (label tetap tampil). */
+  /** True bila badan robot disembunyikan (label tetap tampil). */
   private bodyHidden = false;
 
   constructor(scene: Scene, thread: ThreadSnapshot, options: HallRobotOptions) {
@@ -295,6 +295,14 @@ export class HallRobotView {
       this.frameIndex = 0;
       this.sprite.setFrame(0);
     }
+  }
+
+  /**
+   * Menyembunyikan pelat, sprite bawaan, dan cincin sorot. Dipakai arena yang
+   * menggambar robotnya sendiri (Level 2-3); label teks tetap tampil.
+   */
+  hideBody(): void {
+    this.setBodyHidden(true);
   }
 
   destroy(): void {
