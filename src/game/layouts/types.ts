@@ -396,6 +396,8 @@ export interface FlowLayout {
   hallDoor: Point;
   /** Posisi mesin; jumlahnya sama dengan kapasitas area. */
   machines: Point[];
+  /** Geser vertikal titik robot di aula (mesin dan luapan); lengan tidak ikut. */
+  hallSpotDy?: number | undefined;
   /** Tempat robot bila aula kelebihan kapasitas (bentrok). */
   overflowSpots: Point[];
 
@@ -465,6 +467,8 @@ export interface FlowArt {
   column?: ArtPlacement | undefined;
     /** Rute robot mengikuti jalan; kosong = robot berjalan lurus. */
   route?: FlowRoute | undefined;
+    /** Bingkai area kritis (papan stok + titik robot sesudah gerbang). */
+    criticalArea?: Rect | undefined;
 }
 
 export type ArenaLayout =

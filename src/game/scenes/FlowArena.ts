@@ -35,6 +35,7 @@ import {
   HALL_LAMP,
   ROAD,
   TEXT_STYLE,
+  CRITICAL_AREA,
 } from '../theme';
 
 interface RobotEntry {
@@ -200,8 +201,8 @@ export class FlowArena {
     this.stockDoor = this.bar(scene, layout.stockDoor);
     this.stockDoorLabel = this.text(
       scene,
-      layout.stockDoor.x,
-      layout.stockDoor.y - HALL.doorLength / 2 - HALL.doorLabelGap,
+      layout.stockDoor.x - 70,
+      layout.stockDoor.y - 120,
       HALL.doorLabelFontSize,
     );
     this.stockInside = this.text(
@@ -394,7 +395,7 @@ export class FlowArena {
     const mutex = snapshot.mutexes.find((m) => m.id === layout.tools.mutexId);
     if (!mutexGated) {
       this.stockDoor.setFillStyle(HALL.doorFree);
-      this.stockDoorLabel.setText('PINTU BEBAS (tanpa mutex)');
+      this.stockDoorLabel.setText('BEBAS (tanpa mutex)');
     } else if (mutex?.owner != null) {
       const owner = snapshot.threads.find((t) => t.id === mutex.owner);
       this.stockDoor.setFillStyle(HALL.doorClosed);
@@ -468,6 +469,29 @@ export class FlowArena {
             .setDepth(DEPTH.segment - 0.6),
         );
       }
+    }
+    if (art.criticalArea !== undefined) {
+      const c = art.criticalArea;
+      this.track(
+        scene.add
+          .rectangle(
+            c.x + c.width / 2,
+            c.y + c.height / 2,
+            c.width,
+            c.height,
+            HALL_LAMP.stroke,
+            CRITICAL_AREA.fillAlpha,
+          )
+          .setStrokeStyle(CRITICAL_AREA.strokeWidth, HALL_LAMP.stroke)
+          .setDepth(DEPTH.segment - 0.7),
+      );
+      this.text(
+        scene,
+        c.x + c.width / 2,
+        c.y + CRITICAL_AREA.labelInset,
+        CRITICAL_AREA.labelFontSize,
+        CRITICAL_AREA.labelColor,
+      ).setText(CRITICAL_AREA.label);
     }
     if (scene.textures.exists(ROAD_CURVE.key)) {
       const size = Math.round(ROAD.corner * art.roadScale);
