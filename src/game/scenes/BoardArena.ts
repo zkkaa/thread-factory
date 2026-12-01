@@ -333,15 +333,18 @@ export class BoardArena {
       this.patienceLabel = scene.add
         .text(
           cx,
-          this.hasPanelArt ? board.y + board.height - 6 : barY - 2,
+          this.hasPanelArt ? board.y + board.height - 9 : barY - 2,
           'Batas Tunggu Penulis (Starvation)',
           {
             ...BOARD_TEXT_STYLE,
             fontSize: this.hasPanelArt ? '10px' : '11px',
-            color: this.hasPanelArt ? '#e2e8f0' : '#94a3b8',
+            fontStyle: this.hasPanelArt ? 'bold' : 'normal',
+            color: this.hasPanelArt ? '#fef08a' : '#94a3b8',
+            stroke: this.hasPanelArt ? '#0f172a' : undefined,
+            strokeThickness: this.hasPanelArt ? 3 : 0,
           },
         )
-        .setOrigin(0.5, 1)
+        .setOrigin(0.5, this.hasPanelArt ? 0.5 : 1)
         .setDepth(DEPTH.slot);
       this.objects.push(this.patienceLabel);
     }
