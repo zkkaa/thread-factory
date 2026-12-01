@@ -37,5 +37,8 @@ Ketiganya tidak dipakai kode (dicek 26 Okt 2026) dan sudah dihapus.
 | world/fx-*.png | Efek: bintang, percikan, zzz | - | Dibuat tim | Milik tim | Belum |
 | audio/click.ogg, success.ogg, fail.ogg, lock.ogg | Efek suara | - | Paket audio CC0 | CC0 (catat sumber pasti) | Belum |
 | world/robot-biru.png, world/robot-merah.png | Sprite Robot 1 (biru) dan Robot 2 (merah) di RobotView Level 1-1 dan 1-2, menggantikan frame Tiny Factory 111 dan 75 | 49x64 dan 50x54 px | Generator gambar AI (ISI nama alat dan tanggal); dipotong dan diperkecil dengan skrip 29 Nov 2026 | Hasil generator; ketentuan penggunaan perlu dikonfirmasi | Terpasang |
+| world/teknisi-1.png sampai teknisi-5.png | Sprite lima teknisi Level 2-3 | - | Generator gambar, latar dihapus manual | Cek ketentuan generator | Terpasang |
+| world/meja-bundar.png | Meja bundar dan mesin tengah Level 2-3 | - | Generator gambar, kunci inggris dihapus manual | Cek ketentuan generator | Terpasang |
+| world/kunci-inggris.png | Kunci inggris Level 2-3 | - | Generator gambar, latar dihapus manual | Cek ketentuan generator | Terpasang |
 
 Ikon HUD berupa SVG di dalam komponen React (`src/ui/components/icons/`), bukan berkas aset.
