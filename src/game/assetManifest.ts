@@ -112,19 +112,50 @@ export const DESK_ART: {
   },
 };
 
-/** Spritesheet lengan Level 1-4 yang dimuat Preloader. */
+/** Spritesheet robot & latar papan untuk Level 2-2 & 2-4. */
+export const BOARD_ART: {
+  reader: StripSpec;
+  writer: StripSpec;
+  panel: PictureSpec;
+} = {
+  reader: {
+    key: 'board-reader',
+    path: 'world/reader-sheet.png',
+    frameWidth: 72,
+    frameHeight: 72,
+    frames: 4,
+  },
+  writer: {
+    key: 'board-writer',
+    path: 'world/writer-sheet.png',
+    frameWidth: 72,
+    frameHeight: 72,
+    frames: 4,
+  },
+  panel: {
+    key: 'board-panel',
+    path: 'world/papan-pengumuman.png',
+    width: 1376,
+    height: 768,
+  },
+};
+
+/** Spritesheet lengan Level 1-4 dan robot papan yang dimuat Preloader. */
 export const DESK_STRIPS: readonly StripSpec[] = [
   DESK_ART.assembler,
   DESK_ART.packer,
+  BOARD_ART.reader,
+  BOARD_ART.writer,
 ];
 
-/** Gambar tunggal Level 1-4 yang dimuat Preloader. */
+/** Gambar tunggal Level 1-4 dan papan Level 2-2 yang dimuat Preloader. */
 export const DESK_PICTURES: readonly PictureSpec[] = [
   DESK_ART.signalBox,
   DESK_ART.lampRed,
   DESK_ART.lampGreen,
   DESK_ART.storage,
   DESK_ART.tunnel,
+  BOARD_ART.panel,
 ];
 /** Ukuran kotak sinyal setelah diskala (skala bawaan 1). */
 export function scaledSignalBox(scale = 1): { width: number; height: number } {
