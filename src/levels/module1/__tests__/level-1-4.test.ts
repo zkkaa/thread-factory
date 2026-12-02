@@ -37,6 +37,9 @@ describe('Level 1-4: Lampu Sinyal (T-091)', () => {
     expect(LEVEL_1_4_BOX_CAPACITY * LEVEL_1_4_WAVES).toBe(9);
     expect(level1_4.goal.target).toEqual({ variable: 'terkirim', value: 9 });
     expect(level1_4.threads.map((t) => t.repeat)).toEqual([3, 3]);
+    expect(level1_4.threads.find((thread) => thread.id === 'P')?.label).toBe(
+      'Pengemas',
+    );
   });
 
   it('T-093 menyediakan intro, petunjuk, konsep, dan kriteria bintang yang sesuai', () => {
@@ -61,7 +64,7 @@ describe('Level 1-4: Lampu Sinyal (T-091)', () => {
     expect(snap.threads.every((t) => t.state === 'TERMINATED')).toBe(false);
     expect(snap.sharedVars['terkirim']).toBeLessThan(9);
     expect(result.ok).toBe(false);
-    expect(result.message).toMatch(/Baterai Pengepak habis/);
+    expect(result.message).toMatch(/Baterai Pengemas habis/);
     expect(result.stars).toBe(0);
   });
 

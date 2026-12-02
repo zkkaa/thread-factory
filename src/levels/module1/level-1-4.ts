@@ -59,7 +59,7 @@ export const LEVEL_1_4_THREADS: ThreadDef[] = [
   },
   {
     id: 'P',
-    label: 'Pengepak',
+    label: 'Pengemas',
     program: LEVEL_1_4_PACKER_PROGRAM.map((ins) => ({ ...ins })),
     repeat: LEVEL_1_4_WAVES,
   },
