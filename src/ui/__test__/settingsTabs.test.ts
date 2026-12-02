@@ -9,13 +9,13 @@ import {
 describe('moveTab', () => {
   it('panah kanan dan kiri berputar di ujung', () => {
     expect(moveTab(SETTINGS_TABS, 'umum', 'ArrowRight')).toBe('skor');
-    expect(moveTab(SETTINGS_TABS, 'kredit', 'ArrowRight')).toBe('umum');
-    expect(moveTab(SETTINGS_TABS, 'umum', 'ArrowLeft')).toBe('kredit');
+    expect(moveTab(SETTINGS_TABS, 'tools', 'ArrowRight')).toBe('umum');
+    expect(moveTab(SETTINGS_TABS, 'umum', 'ArrowLeft')).toBe('tools');
   });
 
   it('Home dan End ke tab pertama dan terakhir', () => {
     expect(moveTab(SETTINGS_TABS, 'skor', 'Home')).toBe('umum');
-    expect(moveTab(SETTINGS_TABS, 'skor', 'End')).toBe('kredit');
+    expect(moveTab(SETTINGS_TABS, 'skor', 'End')).toBe('tools');
   });
 
   it('tombol lain tidak mengubah tab', () => {
