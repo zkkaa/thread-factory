@@ -4,7 +4,10 @@ import type { ScoreboardData } from '../../progress/scoreboardStore';
 import type { SettingsData, SettingsPatch } from '../../progress/settingsStore';
 import { CatatanBoard, CatatanPanel } from '../components/catatan/CatatanBoard';
 import { ComicRow, ComicToggle } from '../components/catatan/ComicToggle';
-import { CreditsPanel } from '../components/catatan/CreditsPanel';
+import {
+  CreditsPanel,
+  TeamPanel,
+} from '../components/catatan/CreditsPanel';
 import { StickyNote } from '../components/catatan/StickyNote';
 import { ScoreboardPanel } from '../components/ScoreboardPanel';
 import type { Navigation } from '../navigation';
@@ -198,7 +201,11 @@ export function SettingsScreen({
           )}
         </CatatanPanel>
 
-        <CatatanPanel idPrefix={ID} tabId="kredit" active={tab === 'kredit'}>
+        <CatatanPanel idPrefix={ID} tabId="tim" active={tab === 'tim'}>
+          <TeamPanel />
+        </CatatanPanel>
+
+        <CatatanPanel idPrefix={ID} tabId="tools" active={tab === 'tools'}>
           <CreditsPanel />
         </CatatanPanel>
       </CatatanBoard>
