@@ -20,9 +20,18 @@ describe('credits', () => {
     expect(new Set(names).size).toBe(names.length);
   });
 
-  it('tim terdiri dari enam anggota dengan nama unik', () => {
-    expect(TEAM_MEMBERS).toHaveLength(6);
-    expect(new Set(TEAM_MEMBERS).size).toBe(6);
+  it('setiap kredit punya kelompok teknologi atau aset, dan keduanya terisi', () => {
+    for (const credit of ASSET_CREDITS) {
+      expect(['teknologi', 'aset']).toContain(credit.kind);
+    }
+    const kinds = new Set(ASSET_CREDITS.map((credit) => credit.kind));
+    expect(kinds).toContain('teknologi');
+    expect(kinds).toContain('aset');
+  });
+
+  it('tim terdiri dari lima anggota dengan nama unik', () => {
+    expect(TEAM_MEMBERS).toHaveLength(5);
+    expect(new Set(TEAM_MEMBERS).size).toBe(5);
   });
 
   it('catatan potret generator dan ikon tim ada (PRD bagian 12 dan 18.4)', () => {
