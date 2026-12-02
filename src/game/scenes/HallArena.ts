@@ -1,7 +1,7 @@
 import type { Scene } from 'phaser';
 import type { Snapshot, ThreadDef } from '../../engine/types';
 import type { LevelDefinition } from '../../levels/types';
-import { robotFrameFor } from '../assetManifest';
+import { FLOW_ROBOT_ART, robotFrameFor } from '../assetManifest';
 import { assignHallSpots, hallRobots } from '../hallSpots';
 import { planMove, type HallPlace } from '../hallRoute';
 import type { HallLayout } from '../layouts/types';
@@ -43,9 +43,14 @@ export class HallArena {
     this.robots = snapshot.threads.map((thread, index) => {
       const totalRounds =
         level.threads.find((def) => def.id === thread.id)?.repeat ?? 1;
+      const robotArt = FLOW_ROBOT_ART[thread.id];
       return new HallRobotView(scene, thread, {
         start: placement.spots.get(thread.id) ?? layout.door,
         spriteFrame: robotFrameFor(index),
+        spriteKey: robotArt?.key,
+        spriteSize:
+          robotArt !== undefined ? { width: 34, height: 40 } : undefined,
+        plateRobotSize: 32,
         totalRounds,
         compactLabel: layout.art !== undefined,
       });

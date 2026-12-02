@@ -162,10 +162,20 @@ describe('assignFlowSpots', () => {
       stock: new Map<string, number>(),
     };
     const { spots, seats } = assignFlowSpots(flow1_5, robots, [], [], previous);
+    const dy = flow1_5.hallSpotDy ?? 0;
     expect(seats.hall.get('R2')).toBe(1);
-    expect(spots.get('R2')).toEqual(flow1_5.machines[1]);
-    expect(spots.get('R1')).toEqual(flow1_5.machines[0]);
-    expect(spots.get('R3')).toEqual(flow1_5.overflowSpots[0]);
+    expect(spots.get('R2')).toEqual({
+      x: flow1_5.machines[1].x,
+      y: flow1_5.machines[1].y + dy,
+    });
+    expect(spots.get('R1')).toEqual({
+      x: flow1_5.machines[0].x,
+      y: flow1_5.machines[0].y + dy,
+    });
+    expect(spots.get('R3')).toEqual({
+      x: flow1_5.overflowSpots[0].x,
+      y: flow1_5.overflowSpots[0].y + dy,
+    });
   });
 
   it('area kritis: tiap robot mendapat titik sendiri (terlihat saat tanpa mutex)', () => {

@@ -13,6 +13,7 @@ import { armFrame } from '../armFrames';
 import {
   CRITICAL_ART,
   DESK_ART,
+  FLOW_ROBOT_ART,
   HALL_ART,
   ROAD_STRAIGHT,
   ROAD_CURVE,
@@ -304,10 +305,15 @@ export class FlowArena {
       if (thread.id === layout.packerId) continue;
       const rounds =
         level.threads.find((def) => def.id === thread.id)?.repeat ?? 1;
+      const robotArt = FLOW_ROBOT_ART[thread.id];
       const view = new HallRobotView(scene, thread, {
         start:
           placement.spots.get(thread.id) ?? layout.workSpots[0] ?? packerSpot,
         spriteFrame: robotFrameFor(assemblerIndex),
+        spriteKey: robotArt?.key,
+        spriteSize:
+          robotArt !== undefined ? { width: 32, height: 37 } : undefined,
+        plateRobotSize: 30,
         totalRounds: rounds,
         compactLabel: true,
       });

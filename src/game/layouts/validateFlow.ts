@@ -1,6 +1,14 @@
 import type { LevelDefinition } from '../../levels/types';
-import { ARENA, HALL, HUD_SAFE } from '../theme';
+import { ARENA, HUD_SAFE } from '../theme';
 import type { FlowLayout, Point, Rect } from './types';
+
+const FLOW_SAFE: Rect = {
+  x: 230,
+  y: HUD_SAFE.y,
+  width: HUD_SAFE.x + HUD_SAFE.width - 230,
+  height: HUD_SAFE.height,
+};
+const FLOW_MIN_SPOT_GAP = 36;
 
 const rectInArena = (r: Rect): boolean =>
   r.x >= 0 &&
@@ -9,10 +17,10 @@ const rectInArena = (r: Rect): boolean =>
   r.y + r.height <= ARENA.height;
 
 const rectInSafe = (r: Rect): boolean =>
-  r.x >= HUD_SAFE.x &&
-  r.y >= HUD_SAFE.y &&
-  r.x + r.width <= HUD_SAFE.x + HUD_SAFE.width &&
-  r.y + r.height <= HUD_SAFE.y + HUD_SAFE.height;
+  r.x >= FLOW_SAFE.x &&
+  r.y >= FLOW_SAFE.y &&
+  r.x + r.width <= FLOW_SAFE.x + FLOW_SAFE.width &&
+  r.y + r.height <= FLOW_SAFE.y + FLOW_SAFE.height;
 
 const inRect = (p: Point, r: Rect): boolean =>
   p.x >= r.x && p.x <= r.x + r.width && p.y >= r.y && p.y <= r.y + r.height;
@@ -111,7 +119,7 @@ export function validateFlowLayout(
       layout.overflowSpots.length,
       robots - layout.machines.length,
     ],
-    ['antrean mutex', layout.stockQueueSpots.length, robots - 1],
+    ['antrean mutex', layout.stockQueueSpots.length, Math.min(4, robots - 1)],
     ['titik area kritis', layout.stockSpots.length, robots],
   ];
   for (const [name, have, need] of minimum) {
@@ -174,9 +182,9 @@ export function validateFlowLayout(
     ['selesai', layout.doneSpots],
   ];
   for (const [name, spots] of spacing) {
-    if (smallestGap(spots) < HALL.minSpotGap) {
+    if (smallestGap(spots) < FLOW_MIN_SPOT_GAP) {
       errors.push(
-        `titik ${name} terlalu rapat (minimal ${HALL.minSpotGap} px)`,
+        `titik ${name} terlalu rapat (minimal ${FLOW_MIN_SPOT_GAP} px)`,
       );
     }
   }

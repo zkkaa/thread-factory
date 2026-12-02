@@ -58,7 +58,7 @@ export const flow1_5: FlowLayout = {
     y: y + COLUMN_DY,
   })),
 
-  hallZone: { x: 505 - DX, y: 140, width: 255, height: 430 },
+  hallZone: { x: 490 - DX, y: 140, width: 270, height: 430 },
   // Urutan selang-seling lajur atas dan bawah; indeks 0 paling dekat gerbang.
   // Dua titik pertama tiap lajur di bagian lurus, dua berikutnya mundur di
   // belokan (tepat di atas titik jalan `route.lanes[].approach`).

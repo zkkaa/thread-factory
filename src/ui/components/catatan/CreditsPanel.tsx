@@ -5,18 +5,33 @@ import {
   ICON_NOTE,
   TEAM_MEMBERS,
 } from '../../credits';
+import type { AssetCredit, CreditKind } from '../../credits';
 
 /** Warna pastel kartu kredit; dipakai bergilir menurut urutan. */
 const CARD_TINTS = ['bg-[#fff1b8]', 'bg-[#e3d6f5]', 'bg-[#d3e6b0]'] as const;
 
-/** Isi tab Kredit: kartu aset, catatan, dan label nama tim. */
-export function CreditsPanel() {
-  return (
-    <section className="flex flex-col gap-4 pt-1" aria-label="Kredit">
-      <h2 className="text-2xl font-black">Kredit</h2>
+/** Judul tiap kelompok kredit sesuai `kind`. */
+const KIND_LABELS: Record<CreditKind, string> = {
+  teknologi: 'Teknologi',
+  aset: 'Aset & Suara',
+};
 
-      <ul className="grid grid-cols-2 gap-3">
-        {ASSET_CREDITS.map((credit, index) => (
+/** Urutan tampil kelompok. */
+const KIND_ORDER: readonly CreditKind[] = ['teknologi', 'aset'];
+
+function CreditGroup({
+  kind,
+  credits,
+}: {
+  kind: CreditKind;
+  credits: readonly AssetCredit[];
+}) {
+  if (credits.length === 0) return null;
+  return (
+    <div>
+      <h3 className="text-lg font-black">{KIND_LABELS[kind]}</h3>
+      <ul className="mt-1 grid grid-cols-2 gap-3">
+        {credits.map((credit, index) => (
           <li
             key={credit.name}
             className={`flex flex-col gap-1 rounded-lg border-[3px] border-navy-900 px-3 py-2 shadow-[3px_3px_0_#0b1f3a] ${
@@ -35,6 +50,23 @@ export function CreditsPanel() {
           </li>
         ))}
       </ul>
+    </div>
+  );
+}
+
+/** Isi tab Kredit: kartu teknologi dan aset, catatan, dan label nama tim. */
+export function CreditsPanel() {
+  return (
+    <section className="flex flex-col gap-4 pt-1" aria-label="Kredit">
+      <h2 className="text-2xl font-black">Kredit</h2>
+
+      {KIND_ORDER.map((kind) => (
+        <CreditGroup
+          key={kind}
+          kind={kind}
+          credits={ASSET_CREDITS.filter((credit) => credit.kind === kind)}
+        />
+      ))}
 
       <div className="flex flex-col gap-1 rounded-lg border-[3px] border-dashed border-navy-900/60 bg-[#fff6d6] px-3 py-2 text-sm">
         <p>{ICON_NOTE}</p>
