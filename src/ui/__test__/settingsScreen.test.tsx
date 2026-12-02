@@ -42,7 +42,8 @@ describe('SettingsScreen', () => {
     expect(html).toContain('Volume suara');
     expect(html).toContain('Buka semua level (mode demo)');
     expect(html).toContain('Reset progres');
-    expect(html).toContain('Kredit');
+    expect(html).toContain('Tim Pengembang');
+    expect(html).toContain('Tools');
   });
 
   it('pengaturan awal: volume 70%, sakelar mode demo mati dan berlabel teks', () => {
