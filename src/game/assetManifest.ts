@@ -169,7 +169,19 @@ export const DESK_STRIPS: readonly StripSpec[] = [
   BOARD_ART.writer,
 ];
 
-/** Gambar tunggal Level 1-4 dan papan Level 2-2 yang dimuat Preloader. */
+/** Gambar tunggal robot R1..R8 Level 1-5 (FlowArena). */
+export const FLOW_ROBOT_ART: Readonly<Record<string, PictureSpec>> = {
+  R1: { key: 'flow-r1', path: 'world/r1.png', width: 64, height: 74 },
+  R2: { key: 'flow-r2', path: 'world/r2.png', width: 64, height: 81 },
+  R3: { key: 'flow-r3', path: 'world/r3.png', width: 64, height: 74 },
+  R4: { key: 'flow-r4', path: 'world/r4.png', width: 64, height: 74 },
+  R5: { key: 'flow-r5', path: 'world/r5.png', width: 64, height: 77 },
+  R6: { key: 'flow-r6', path: 'world/r6.png', width: 64, height: 77 },
+  R7: { key: 'flow-r7', path: 'world/r7.png', width: 64, height: 77 },
+  R8: { key: 'flow-r8', path: 'world/r8.png', width: 64, height: 77 },
+};
+
+/** Gambar tunggal Level 1-4, papan Level 2-2, dan robot Level 1-5 yang dimuat Preloader. */
 export const DESK_PICTURES: readonly PictureSpec[] = [
   DESK_ART.signalBox,
   DESK_ART.lampRed,
@@ -177,6 +189,7 @@ export const DESK_PICTURES: readonly PictureSpec[] = [
   DESK_ART.storage,
   DESK_ART.tunnel,
   BOARD_ART.panel,
+  ...Object.values(FLOW_ROBOT_ART),
 ];
 /** Ukuran kotak sinyal setelah diskala (skala bawaan 1). */
 export function scaledSignalBox(scale = 1): { width: number; height: number } {
