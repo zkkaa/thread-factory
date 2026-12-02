@@ -163,6 +163,65 @@ export const SANDBOX_PARAMS: Readonly<
       initial: 'reader',
     },
   ],
+  '1-4': [
+    {
+      kind: 'number',
+      key: 'cores',
+      label: 'Jumlah core',
+      min: 1,
+      max: 2,
+      initial: 2,
+    },
+  ],
+  '1-5': [
+    {
+      kind: 'number',
+      key: 'cores',
+      label: 'Jumlah core',
+      min: 1,
+      max: 8,
+      initial: 4,
+    },
+  ],
+  '2-3': [
+    {
+      kind: 'number',
+      key: 'repeat',
+      label: 'Putaran per teknisi',
+      min: 1,
+      max: 6,
+      initial: 3,
+    },
+    {
+      kind: 'number',
+      key: 'cores',
+      label: 'Jumlah core',
+      min: 1,
+      max: 5,
+      initial: 5,
+    },
+  ],
+  '2-4': [
+    {
+      kind: 'number',
+      key: 'cores',
+      label: 'Jumlah core',
+      min: 1,
+      max: 17,
+      initial: 17,
+    },
+    {
+      kind: 'choice',
+      key: 'lockPolicy',
+      label: 'Kebijakan kunci papan',
+      options: [
+        { value: 'reader', label: 'Pembaca diutamakan' },
+        { value: 'writer', label: 'Penulis diutamakan' },
+        { value: 'fair', label: 'Adil (FIFO)' },
+      ],
+      initial: 'reader',
+    },
+  ],
 };
 
 /** Sandbox hanya tersedia untuk level yang punya daftar parameter. */
