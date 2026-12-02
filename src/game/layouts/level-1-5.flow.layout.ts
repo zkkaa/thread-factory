@@ -1,12 +1,25 @@
+// src/game/layouts/level-1-5.flow.layout.ts
 import type { FlowLayout, Point } from './types';
 
 /**
  * Geseran seluruh susunan ke kiri (piksel). Semua zona dari A sampai gerbang
  * mutex ikut bergeser sebesar ini, sehingga ruang di kanan (zona D dan E)
  * bertambah. Zona C ikut melebar/menyempit lewat rumus lebarnya.
- * Sebelumnya 80; sekarang 120 (tambahan 40 px).
  */
 const DX = 120;
+
+/**
+ * Geseran ke bawah kolom pijakan (gambar) beserta titik kerja robotnya, supaya
+ * lubang kolom sejajar dengan jalan (pusat jalan y 350). Setel dari tangkapan
+ * layar bila masih kurang pas.
+ */
+const COLUMN_DY = 28;
+
+/**
+ * Geseran ke kanan kolom pijakan (gambar) beserta titik kerja robotnya, supaya
+ * kolom menyambung ke jalan. Setel dari tangkapan layar bila masih kurang pas.
+ */
+const COLUMN_DX = 8;
 
 /** Baris titik robot (sama di semua zona agar rapi sejajar). */
 const ROWS = [245, 315, 385, 455] as const;
@@ -25,6 +38,10 @@ const MERGE: Point = { x: 809 - DX, y: 350 };
  * Jalan lurus di y 350 berlanjut dari belokan U, lewat gerbang mutex dan area
  * kritis, sampai lengan pengepak. Di zona D, kotak sinyal duduk di atas jalan
  * itu (lampu di atasnya), lalu lengan pengepak di ujung jalan.
+ *
+ * Robot yang menunggu (antrean kartu dan antrean mutex) berdiri DI JALAN:
+ * antrean kartu di dua lajur sebelum gerbang lalu mundur di belokan A ke B;
+ * antrean mutex di jalan lurus y 350 sebelum gerbang mutex.
  */
 export const flow1_5: FlowLayout = {
   kind: 'flow',
@@ -37,20 +54,23 @@ export const flow1_5: FlowLayout = {
 
   workZone: { x: 355 - DX, y: 140, width: 115, height: 430 },
   workSpots: [181, 221, 261, 301, 341, 381, 421, 461].map((y) => ({
-    x: 408 - DX,
-    y,
+    x: 408 - DX + COLUMN_DX,
+    y: y + COLUMN_DY,
   })),
 
   hallZone: { x: 505 - DX, y: 140, width: 255, height: 430 },
+  // Urutan selang-seling lajur atas dan bawah; indeks 0 paling dekat gerbang.
+  // Dua titik pertama tiap lajur di bagian lurus, dua berikutnya mundur di
+  // belokan (tepat di atas titik jalan `route.lanes[].approach`).
   hallQueueSpots: [
     { x: 605 - DX, y: 311 },
     { x: 605 - DX, y: 389 },
     { x: 545 - DX, y: 311 },
     { x: 545 - DX, y: 389 },
-    { x: 605 - DX, y: 251 },
-    { x: 605 - DX, y: 449 },
-    { x: 545 - DX, y: 251 },
-    { x: 545 - DX, y: 449 },
+    { x: 510 - DX, y: 286 },
+    { x: 510 - DX, y: 414 },
+    { x: 494 - DX, y: 244 },
+    { x: 494 - DX, y: 456 },
   ],
   hallDoor: { x: 640 - DX, y: 350 },
   machines: [
@@ -73,20 +93,17 @@ export const flow1_5: FlowLayout = {
   // Tepi kanan zona C = 770 + 190 = 960 (dulu 1000).
   stockZone: { x: 770 - DX, y: 140, width: 190 + DX, height: 430 },
   stockBoard: { x: 780 - DX, y: 168, width: 170 + DX, height: 54 },
-  // Antre di atas jalan lurus (indeks 0 paling dekat gerbang), sisanya
-  // berdiri di sisi jalan.
+  // Antre di jalan lurus y 350, indeks 0 paling dekat gerbang. Lebih dari
+  // empat robot berbagi titik terakhir.
   stockQueueSpots: [
-    { x: 810, y: 350 },
-    { x: 750, y: 350 },
-    { x: 690, y: 350 },
-    { x: 810, y: 290 },
-    { x: 810, y: 410 },
-    { x: 750, y: 290 },
-    { x: 750, y: 410 },
-    { x: 810, y: 470 },
+    { x: 808, y: 350 },
+    { x: 770, y: 350 },
+    { x: 732, y: 350 },
+    { x: 694, y: 350 },
   ],
   stockDoor: { x: 836, y: 350 },
-  stockSpots: grid([866, 926], ROWS),
+    // Baris sendiri, di bawah judul pada gambar Area Kritis (y 228 sampai 518).
+  stockSpots: grid([866, 926], [293, 353, 413, 473]),
 
   // Zona D: kotak sinyal (x 1015) dan lengan pengepak (x 1090) di jalan y 350.
   packZone: { x: 965, y: 140, width: 160, height: 430 },
@@ -95,6 +112,8 @@ export const flow1_5: FlowLayout = {
   battery: { x: 1068, y: 420 },
 
   doneZone: { x: 1135, y: 140, width: 120, height: 430 },
+  // Robot yang selesai langsung disembunyikan; titik ini hanya dipakai
+  // validasi layout.
   doneSpots: grid([1165, 1225], ROWS),
 
   art: {
@@ -112,7 +131,7 @@ export const flow1_5: FlowLayout = {
       // Sesudah gerbang: lewat area kritis, kotak sinyal, sampai lengan pengepak.
       { x: 836, y: 331, width: 254, height: 38 },
     ],
-    criticalArea: { x: 842, y: 225, width: 104, height: 250 },
+        criticalArea: { x: 845, y: 228, width: 129, height: 290 },
     corners: [
       // A ke B: lajur atas turun, lajur bawah naik.
       { x: 466 - DX, y: 214, corner: 'tr' },
@@ -163,7 +182,11 @@ export const flow1_5: FlowLayout = {
       ],
       merge: MERGE,
       gate: { x: 836, y: 350 },
+      exit: [
+        { x: 1015, y: 350 },
+        { x: 1150, y: 350 },
+      ],
     },
-    column: { x: 372 - DX, y: 160, scale: 0.39 },
+    column: { x: 372 - DX + COLUMN_DX, y: 160 + COLUMN_DY, scale: 0.39 },
   },
 };

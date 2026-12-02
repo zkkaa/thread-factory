@@ -445,6 +445,11 @@ export interface FlowRoute {
   merge?: Point | undefined;
   /** Pusat gerbang mutex; robot melewatinya saat masuk area kritis. */
   gate?: Point | undefined;
+    /**
+   * Jalan keluar robot yang selesai: dari jalan lurus, lewat kotak sinyal,
+   * sampai pintu zona E. Robot hilang setelah tiba di titik terakhir.
+   */
+  exit?: Point[] | undefined;
 }
 export interface FlowArt {
   /** Pusat gerbang kartu (biasanya sama dengan hallDoor) dan skalanya. */

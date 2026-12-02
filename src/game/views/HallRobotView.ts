@@ -1,3 +1,4 @@
+// src/game/views/HallRobotView.ts
 import { GameObjects, Scene, Scenes } from 'phaser';
 import type { ThreadId, ThreadSnapshot } from '../../engine/types';
 import { TINY_FACTORY } from '../assetManifest';
@@ -79,6 +80,8 @@ export class HallRobotView {
   private readonly totalRounds: number;
   private readonly compactLabel: boolean;
   private readonly box: GameObjects.Rectangle;
+  /** Keadaan tampil bawaan pelat (tersembunyi bila memakai sprite khusus). */
+  private readonly boxDefaultVisible: boolean;
   private readonly sprite: GameObjects.Image | null;
   private readonly spriteFrameCount: number;
   private readonly frameDuration: number;
@@ -99,6 +102,8 @@ export class HallRobotView {
   private baseAlpha = 1;
   /** True bila badan robot disembunyikan (label tetap tampil). */
   private bodyHidden = false;
+  /** True bila seluruh robot (badan dan label) disembunyikan. */
+  private gone = false;
 
   constructor(scene: Scene, thread: ThreadSnapshot, options: HallRobotOptions) {
     this.scene = scene;
@@ -121,10 +126,11 @@ export class HallRobotView {
       : ROBOT_SIZE;
     this.labelOffset = plateSize / 2 + HALL.robotLabelGap;
 
+    this.boxDefaultVisible = !hasCustomSprite;
     this.box = scene.add
       .rectangle(x, y, plateSize, plateSize, STATE_STYLE[thread.state].color)
       .setStrokeStyle(HALL.robotStroke, COLORS.robotBorder)
-      .setVisible(!hasCustomSprite)
+      .setVisible(this.boxDefaultVisible)
       .setDepth(DEPTH.robot);
     const spriteWidth = hasCustomSprite
       ? (options.spriteSize?.width ?? baseSize)
@@ -197,7 +203,7 @@ export class HallRobotView {
         COLORS.robotBorder,
       );
     }
-    this.ring.setVisible(fx.glow && !this.bodyHidden);
+    this.ring.setVisible(fx.glow && !this.bodyHidden && !this.gone);
 
     if (this.compactLabel) {
       this.label.setText(overflow ? `${thread.id}!` : thread.id);
@@ -220,24 +226,41 @@ export class HallRobotView {
   moveTo(point: Point, durationMs: number): void {
     this.walk([point], durationMs);
   }
-    /** Menyembunyikan pelat, sprite, dan cincin; label tetap tampil. */
+
+  /** Menyembunyikan pelat, sprite, dan cincin; label tetap tampil. */
   setBodyHidden(hidden: boolean): void {
     this.bodyHidden = hidden;
-    this.box.setVisible(!hidden);
-    this.sprite?.setVisible(!hidden);
-    if (hidden) this.ring.setVisible(false);
+    this.refreshVisibility();
+  }
+
+  /**
+   * Menyembunyikan atau menampilkan seluruh robot (badan, label, cincin).
+   * Dipakai arena alur untuk robot yang sudah selesai dan masuk zona E.
+   */
+  setGone(gone: boolean): void {
+    if (this.gone === gone) return;
+    this.gone = gone;
+    if (gone) this.cancelMotion();
+    this.refreshVisibility();
   }
 
   /**
    * Berjalan dari posisi sekarang lewat `points` (titik terakhir = tujuan),
    * dengan total durasi `durationMs`. Gerak lama dihentikan dulu.
+   * `onArrive` dipanggil bila robot sampai tujuan (tidak dipanggil bila
+   * gerakannya dibatalkan gerakan lain).
    */
-  walk(points: readonly Point[], durationMs: number): void {
+  walk(
+    points: readonly Point[],
+    durationMs: number,
+    onArrive?: () => void,
+  ): void {
     const end = points[points.length - 1];
     if (end === undefined) return;
     this.cancelMotion();
     if (durationMs <= 0) {
       this.place(end.x, end.y);
+      onArrive?.();
       return;
     }
     const path: Point[] = [{ ...this.pos }, ...points];
@@ -251,6 +274,7 @@ export class HallRobotView {
         const p = pointAlong(path, this.progress.t);
         this.place(p.x, p.y);
       },
+      onComplete: () => onArrive?.(),
     });
   }
 
@@ -315,6 +339,15 @@ export class HallRobotView {
     this.sprite?.destroy();
     this.label.destroy();
     this.ring.destroy();
+  }
+
+  /** Menyesuaikan tampil/sembunyi semua bagian menurut `gone` dan `bodyHidden`. */
+  private refreshVisibility(): void {
+    const body = !this.gone && !this.bodyHidden;
+    this.box.setVisible(body && this.boxDefaultVisible);
+    this.sprite?.setVisible(body);
+    this.label.setVisible(!this.gone);
+    if (!body) this.ring.setVisible(false);
   }
 
   private onSceneUpdate(_time: number, delta: number): void {

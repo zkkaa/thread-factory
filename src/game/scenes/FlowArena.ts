@@ -1,3 +1,4 @@
+// src/game/scenes/FlowArena.ts
 import { GameObjects, type Scene } from 'phaser';
 import { batteryLevel } from '../../engine/metrics';
 import type { PlacedTool } from '../../engine/tools';
@@ -10,6 +11,7 @@ import type {
 import type { LevelDefinition } from '../../levels/types';
 import { armFrame } from '../armFrames';
 import {
+  CRITICAL_ART,
   DESK_ART,
   HALL_ART,
   ROAD_STRAIGHT,
@@ -17,6 +19,7 @@ import {
   gateLampOffsets,
   robotFrameFor,
 } from '../assetManifest';
+import { planFlowMove } from '../flowRoute';
 import {
   assignFlowSpots,
   flowRobots,
@@ -36,13 +39,19 @@ import {
   ROAD,
   TEXT_STYLE,
   CRITICAL_AREA,
+  ZONE_CHIP,
 } from '../theme';
+
+/**
+ * Robot yang selesai berjalan keluar lebih lambat dari satu tick supaya
+ * gerakannya terlihat (pengali durasi tick).
+ */
+const EXIT_SLOWDOWN = 3;
 
 interface RobotEntry {
   id: string;
   view: HallRobotView;
 }
-import { planFlowMove } from '../flowRoute';
 
 /** Semua tekstur yang dipakai mode bergambar sudah termuat. */
 function artReady(scene: Scene, art: FlowArt | undefined): art is FlowArt {
@@ -77,6 +86,10 @@ interface ArtParts {
  * Mode bergambar (layout.art ada dan tekstur termuat): gerbang kartu 1-3,
  * lengan perakit di tiap mesin, kotak sinyal, lengan pengepak, dan rak.
  * Mode polos tetap menjadi cadangan.
+ *
+ * Robot yang menunggu berdiri di jalan (titik antre dari layout). Robot yang
+ * selesai dan masuk zona E langsung disembunyikan; jumlahnya ditulis di judul
+ * zona E.
  */
 export class FlowArena {
   private readonly objects: GameObjects.GameObject[] = [];
@@ -90,9 +103,14 @@ export class FlowArena {
   private seats: FlowSeats = { hall: new Map(), stock: new Map() };
   /** Zona tiap perakit pada pembaruan sebelumnya (untuk memudar saat kembali ke A). */
   private zones = new Map<string, FlowZone>();
-    /** Titik tiap perakit pada pembaruan sebelumnya (asal rute jalan). */
+  /** Titik tiap perakit pada pembaruan sebelumnya (asal rute jalan). */
   private points = new Map<string, Point>();
   private signaled = false;
+  /** Judul teks yang dibuat zone() terakhir (untuk menyimpan judul zona E). */
+  private lastTitle: GameObjects.Text | null = null;
+  private doneTitle: GameObjects.Text | null = null;
+  /** Chip judul zona E (null di mode polos); lebarnya mengikuti teks hitungan. */
+  private doneChip: GameObjects.Rectangle | null = null;
 
   private readonly hallPanel: GameObjects.Rectangle;
   private readonly hallCounter: GameObjects.Text;
@@ -122,19 +140,25 @@ export class FlowArena {
     this.target = level.goal.target.value;
     const art = artReady(scene, layout.art) ? layout.art : undefined;
 
-    this.zone(scene, layout.workZone, 'A · Kerja');
-    this.hallPanel = this.zone(scene, layout.hallZone, 'B · Aula Mesin');
-    this.zone(scene, layout.stockZone, 'C · Papan Stok');
-    this.zone(scene, layout.packZone, 'D · Pengepak');
-    this.zone(scene, layout.doneZone, 'E · Selesai');
+    // Mode bergambar: zona hanya berupa chip judul. Mode polos: panel penuh.
+    const compact = art !== undefined;
+    this.zone(scene, layout.workZone, 'A · Kerja', compact);
+    this.hallPanel = this.zone(scene, layout.hallZone, 'B · Aula Mesin', compact);
+    this.zone(scene, layout.stockZone, 'C · Papan Stok', compact);
+    this.zone(scene, layout.packZone, 'D · Pengepak', compact);
+    const doneChip = this.zone(scene, layout.doneZone, 'E · Selesai', compact);
+    this.doneChip = compact ? doneChip : null;
+    this.doneTitle = this.lastTitle;
 
     // B: hitungan aula, spanduk bentrok, mesin, pintu kartu.
     const hallX = layout.hallZone.x + layout.hallZone.width / 2;
     this.hallCounter = this.text(
       scene,
       hallX,
-      layout.hallZone.y + HALL.counterInset,
+      layout.hallZone.y + HALL.counterInset + ZONE_CHIP.counterDrop,
       HALL.counterFontSize,
+      COLORS.text,
+      art !== undefined,
     );
     this.hallBanner = this.text(
       scene,
@@ -159,7 +183,7 @@ export class FlowArena {
             .setVisible(art === undefined),
         ),
       );
-            this.text(
+      this.text(
         scene,
         p.x,
         p.y - HALL.machineSize / 2 - HALL.machineLabelGap,
@@ -174,8 +198,10 @@ export class FlowArena {
     this.hallDoorLabel = this.text(
       scene,
       layout.hallDoor.x,
-      layout.hallDoor.y - 120,
+      layout.hallDoor.y - ZONE_CHIP.doorLabelLift,
       HALL.doorLabelFontSize,
+      COLORS.text,
+      art !== undefined,
     );
 
     // C: papan stok, gerbang mutex, jumlah robot di area kritis.
@@ -202,15 +228,33 @@ export class FlowArena {
     this.stockDoorLabel = this.text(
       scene,
       layout.stockDoor.x - 70,
-      layout.stockDoor.y - 120,
+      layout.stockDoor.y - ZONE_CHIP.doorLabelLift,
       HALL.doorLabelFontSize,
+      COLORS.text,
+      art !== undefined,
     );
-    this.stockInside = this.text(
-      scene,
-      layout.stockZone.x + layout.stockZone.width / 2,
-      layout.stockZone.y + layout.stockZone.height - HALL.zoneTitleInset - 8,
-      HALL.doorLabelFontSize,
-    );
+    // Sejajar dengan bingkai Area Kritis (di tengah dan tepat di bawahnya);
+    // tanpa gambar, tetap di bawah zona C seperti semula.
+    const crit = art?.criticalArea;
+    this.stockInside =
+      crit !== undefined
+        ? this.text(
+            scene,
+            crit.x + crit.width / 2,
+            crit.y + crit.height + ZONE_CHIP.criticalLabelGap,
+            HALL.doorLabelFontSize,
+            COLORS.text,
+            true,
+          )
+        : this.text(
+            scene,
+            layout.stockZone.x + layout.stockZone.width / 2,
+            layout.stockZone.y +
+              layout.stockZone.height -
+              HALL.zoneTitleInset -
+              8,
+            HALL.doorLabelFontSize,
+          );
 
     // D: pengepak, lampu, zzz, baterai.
     const { packerSpot, lamp, battery } = layout;
@@ -226,6 +270,8 @@ export class FlowArena {
       lamp.x,
       lamp.y - DESK.lampRadius - DESK.lampLabelGap,
       DESK.lampLabelFontSize,
+      COLORS.text,
+      art !== undefined,
     );
     this.zzz = this.text(
       scene,
@@ -241,6 +287,8 @@ export class FlowArena {
       battery.x,
       battery.y + DESK.modeGap,
       DESK.modeFontSize,
+      COLORS.text,
+      art !== undefined,
     );
     this.battery = new BatteryMeter(scene, battery.x, battery.y, 1);
 
@@ -256,8 +304,8 @@ export class FlowArena {
       if (thread.id === layout.packerId) continue;
       const rounds =
         level.threads.find((def) => def.id === thread.id)?.repeat ?? 1;
-    const view = new HallRobotView(scene, thread, {
-      start:
+      const view = new HallRobotView(scene, thread, {
+        start:
           placement.spots.get(thread.id) ?? layout.workSpots[0] ?? packerSpot,
         spriteFrame: robotFrameFor(assemblerIndex),
         totalRounds: rounds,
@@ -275,7 +323,7 @@ export class FlowArena {
       spriteFrame: robotFrameFor(indexOfThread(snapshot, layout.packerId)),
       totalRounds: 1,
     });
-        // Lengan pengepak sudah menjadi wujud robotnya: kotak robot disembunyikan.
+    // Lengan pengepak sudah menjadi wujud robotnya: kotak robot disembunyikan.
     if (art !== undefined) this.packerView.setBodyHidden(true);
     this.update(snapshot, tools, [], 0);
   }
@@ -295,6 +343,7 @@ export class FlowArena {
     }
 
     // Robot perakit. Kembali dari papan stok ke A memudar, bukan berjalan jauh.
+    // Robot yang selesai (zona E) berjalan keluar lalu disembunyikan.
     const placement = this.placement(snapshot);
     this.seats = placement.seats;
     const overflow = new Set<string>();
@@ -308,23 +357,61 @@ export class FlowArena {
       if (thread === undefined) continue;
       const spot = placement.spots.get(id);
       const zone = placement.robots.find((r) => r.id === id)?.zone;
-      if (spot !== undefined && zone !== undefined) {
+      if (zone === 'done') {
         const fromZone = this.zones.get(id);
         const fromPoint = this.points.get(id);
-        const move = planFlowMove(
-          this.art === null ? undefined : layout.art?.route,
-          fromZone !== undefined && fromPoint !== undefined
-            ? { zone: fromZone, point: fromPoint }
-            : null,
-          { zone, point: spot },
-        );
-        if (move.kind === 'respawn') view.respawn(spot, durationMs);
-        else if (move.kind === 'walk') view.walk(move.points, durationMs);
+        if (fromZone === 'stock' && spot !== undefined && fromPoint) {
+          // Baru selesai: berjalan keluar lewat kotak sinyal, lalu hilang.
+          const move = planFlowMove(
+            this.art === null ? undefined : layout.art?.route,
+            { zone: fromZone, point: fromPoint },
+            { zone, point: spot },
+          );
+          if (move.kind === 'walk') {
+            view.walk(move.points, durationMs * EXIT_SLOWDOWN, () =>
+              view.setGone(true),
+            );
+          } else {
+            view.setGone(true);
+          }
+        } else if (fromZone !== 'done') {
+          view.setGone(true);
+        }
+        // fromZone sudah 'done': robot sedang atau sudah keluar, biarkan.
+      } else {
+        view.setGone(false);
+        if (spot !== undefined && zone !== undefined) {
+          const fromZone = this.zones.get(id);
+          const fromPoint = this.points.get(id);
+          const move = planFlowMove(
+            this.art === null ? undefined : layout.art?.route,
+            fromZone !== undefined && fromPoint !== undefined
+              ? { zone: fromZone, point: fromPoint }
+              : null,
+            { zone, point: spot },
+          );
+          if (move.kind === 'respawn') view.respawn(spot, durationMs);
+          else if (move.kind === 'walk') view.walk(move.points, durationMs);
+        }
       }
       view.update(thread, overflow.has(id));
     }
     this.zones = new Map(placement.robots.map((r) => [r.id, r.zone]));
     this.points = new Map(placement.spots);
+
+    // E: hitungan robot yang sudah selesai (robotnya sendiri disembunyikan).
+    const finished = placement.robots.filter((r) => r.zone === 'done').length;
+    this.doneTitle?.setText(
+      `E · Selesai: ${finished} / ${placement.robots.length}`,
+    );
+    // Teks berubah panjang, jadi lebar chip ikut disesuaikan.
+    if (this.doneChip !== null && this.doneTitle !== null) {
+      this.doneChip.setSize(
+        this.doneTitle.width + ZONE_CHIP.padX * 2,
+        ZONE_CHIP.height,
+      );
+    }
+
     // B: aula dan pintu kartu.
     const occupancy = snapshot.areaOccupancy[layout.area] ?? 0;
     const crowded = occupancy > this.capacity;
@@ -472,26 +559,37 @@ export class FlowArena {
     }
     if (art.criticalArea !== undefined) {
       const c = art.criticalArea;
-      this.track(
-        scene.add
-          .rectangle(
-            c.x + c.width / 2,
-            c.y + c.height / 2,
-            c.width,
-            c.height,
-            HALL_LAMP.stroke,
-            CRITICAL_AREA.fillAlpha,
-          )
-          .setStrokeStyle(CRITICAL_AREA.strokeWidth, HALL_LAMP.stroke)
-          .setDepth(DEPTH.segment - 0.7),
-      );
-      this.text(
-        scene,
-        c.x + c.width / 2,
-        c.y + CRITICAL_AREA.labelInset,
-        CRITICAL_AREA.labelFontSize,
-        CRITICAL_AREA.labelColor,
-      ).setText(CRITICAL_AREA.label);
+      if (scene.textures.exists(CRITICAL_ART.key)) {
+        // Gambar sudah memuat tulisan "AREA KRITIS".
+        this.track(
+          scene.add
+            .image(c.x, c.y, CRITICAL_ART.key)
+            .setOrigin(0, 0)
+            .setDisplaySize(c.width, c.height)
+            .setDepth(DEPTH.segment - 0.7),
+        );
+      } else {
+        this.track(
+          scene.add
+            .rectangle(
+              c.x + c.width / 2,
+              c.y + c.height / 2,
+              c.width,
+              c.height,
+              HALL_LAMP.stroke,
+              CRITICAL_AREA.fillAlpha,
+            )
+            .setStrokeStyle(CRITICAL_AREA.strokeWidth, HALL_LAMP.stroke)
+            .setDepth(DEPTH.segment - 0.7),
+        );
+        this.text(
+          scene,
+          c.x + c.width / 2,
+          c.y + CRITICAL_AREA.labelInset,
+          CRITICAL_AREA.labelFontSize,
+          CRITICAL_AREA.labelColor,
+        ).setText(CRITICAL_AREA.label);
+      }
     }
     if (scene.textures.exists(ROAD_CURVE.key)) {
       const size = Math.round(ROAD.corner * art.roadScale);
@@ -573,7 +671,7 @@ export class FlowArena {
     return { gate: gateImage, lamps, arms, packerArm, lampImage };
   }
 
-    private packerMode(packer: ThreadSnapshot, sleeping: boolean): string {
+  private packerMode(packer: ThreadSnapshot, sleeping: boolean): string {
     if (packer.state === 'TERMINATED') return 'Selesai';
     if (sleeping) return 'TIDUR (zzz)';
     const op = this.effective.find((d) => d.id === packer.id)?.program[
@@ -603,27 +701,47 @@ export class FlowArena {
     return { robots, spots, seats };
   }
 
-  private zone(scene: Scene, rect: Rect, title: string): GameObjects.Rectangle {
-    const panel = this.track(
-      scene.add
-        .rectangle(
-          rect.x + rect.width / 2,
+  /**
+   * Zona: panel penuh (mode polos) atau, bila `compact`, chip kecil selebar
+   * judulnya saja. Mengembalikan panelnya (dipakai sorotan bentrok di zona B).
+   */
+  private zone(
+    scene: Scene,
+    rect: Rect,
+    title: string,
+    compact = false,
+  ): GameObjects.Rectangle {
+    const centerX = rect.x + rect.width / 2;
+    const titleY = rect.y + HALL.zoneTitleInset + 6;
+    this.lastTitle = this.text(
+      scene,
+      centerX,
+      titleY,
+      HALL.titleFontSize,
+    ).setText(title);
+
+    const panel = compact
+      ? scene.add.rectangle(
+          centerX,
+          titleY,
+          this.lastTitle.width + ZONE_CHIP.padX * 2,
+          ZONE_CHIP.height,
+          HALL.zoneFill,
+          ZONE_CHIP.fillAlpha,
+        )
+      : scene.add.rectangle(
+          centerX,
           rect.y + rect.height / 2,
           rect.width,
           rect.height,
           HALL.zoneFill,
           HALL.zoneFillAlpha,
-        )
+        );
+    return this.track(
+      panel
         .setStrokeStyle(HALL.zoneStrokeWidth, HALL.zoneStroke)
         .setDepth(DEPTH.track),
     );
-    this.text(
-      scene,
-      rect.x + rect.width / 2,
-      rect.y + HALL.zoneTitleInset + 6,
-      HALL.titleFontSize,
-    ).setText(title);
-    return panel;
   }
 
   private bar(scene: Scene, at: Point): GameObjects.Rectangle {
@@ -646,12 +764,19 @@ export class FlowArena {
     y: number,
     fontSize: string,
     color: string = COLORS.text,
+    chip = false,
   ): GameObjects.Text {
+    const style = chip
+      ? {
+          ...TEXT_STYLE,
+          fontSize,
+          color,
+          backgroundColor: ZONE_CHIP.textFill,
+          padding: { x: ZONE_CHIP.textPadX, y: ZONE_CHIP.textPadY },
+        }
+      : { ...TEXT_STYLE, fontSize, color };
     return this.track(
-      scene.add
-        .text(x, y, '', { ...TEXT_STYLE, fontSize, color })
-        .setOrigin(0.5)
-        .setDepth(DEPTH.slot),
+      scene.add.text(x, y, '', style).setOrigin(0.5).setDepth(DEPTH.slot),
     );
   }
 

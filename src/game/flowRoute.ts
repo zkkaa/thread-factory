@@ -1,3 +1,4 @@
+// src/game/flowRoute.ts
 import type { FlowZone } from './flowSpots';
 import type { FlowRoute, Point } from './layouts/types';
 
@@ -35,9 +36,56 @@ function nearestLane(route: FlowRoute, y: number) {
 }
 
 /**
+ * Proyeksi titik `p` ke garis patah: indeks segmen terdekat dan `t` (0..1) di
+ * segmen itu. `t` = 1 pada segmen terakhir berarti `p` ada di ujung atau
+ * melewati ujung garis.
+ */
+function project(
+  points: readonly Point[],
+  p: Point,
+): { index: number; t: number } {
+  let best = { index: 0, t: 0 };
+  let bestDistance = Infinity;
+  for (let i = 0; i < points.length - 1; i += 1) {
+    const a = points[i];
+    const b = points[i + 1];
+    if (a === undefined || b === undefined) continue;
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const lengthSquared = dx * dx + dy * dy;
+    const raw =
+      lengthSquared === 0
+        ? 0
+        : ((p.x - a.x) * dx + (p.y - a.y) * dy) / lengthSquared;
+    const t = Math.min(1, Math.max(0, raw));
+    const distance = Math.hypot(a.x + dx * t - p.x, a.y + dy * t - p.y);
+    if (distance < bestDistance) {
+      best = { index: i, t };
+      bestDistance = distance;
+    }
+  }
+  return best;
+}
+
+/** Titik jalan dari awal sampai di dekat `p` (robot berhenti di `p`, tidak melewatinya). */
+function approachUntil(approach: readonly Point[], p: Point): Point[] {
+  if (approach.length < 2) return [...approach];
+  const { index, t } = project(approach, p);
+  return approach.slice(0, (t >= 1 ? index + 1 : index) + 1);
+}
+
+/** Titik jalan yang masih harus dilewati dari `p` sampai ujung jalan. */
+function approachAfter(approach: readonly Point[], p: Point): Point[] {
+  if (approach.length < 2) return [];
+  const { index, t } = project(approach, p);
+  return approach.slice(t >= 1 ? index + 2 : index + 1);
+}
+
+/**
  * Merencanakan perpindahan satu perakit menurut jalan di gambar: dari
  * pijakan di A ke sumbu tegak, ke pintu keluar A, lewat dua belokan, lalu
- * lurus di lajur. Tanpa `route`, robot berjalan lurus ke tujuan.
+ * lurus di lajur. Titik antre boleh berada di belokan; robot berhenti tepat di
+ * titik itu. Tanpa `route`, robot berjalan lurus ke tujuan.
  * `from` null = penempatan pertama (tanpa animasi). Fungsi murni.
  */
 export function planFlowMove(
@@ -65,21 +113,25 @@ export function planFlowMove(
       points: [
         { x: route.spineX, y: from.point.y },
         { x: route.spineX, y: entry.y },
-        ...lane.approach,
+        ...approachUntil(lane.approach, to.point),
         to.point,
       ],
     };
   }
 
-  // Dari antrean ke mesin: pindah ke sumbu lajur dulu bila berdiri di samping lajur.
+  // Dari antrean ke mesin: sisa belokan dulu (bila antre di belokan), lalu
+  // pindah ke sumbu lajur mesin bila perlu.
   if (from.zone === 'hallQueue' && to.zone === 'hall') {
+    const own = nearestLane(route, from.point.y);
     const lane = nearestLane(route, to.point.y);
-    if (lane !== undefined && Math.abs(from.point.y - lane.y) > SAME_POINT) {
-      return {
-        kind: 'walk',
-        points: [{ x: from.point.x, y: lane.y }, to.point],
-      };
+    const rest = own === undefined ? [] : approachAfter(own.approach, from.point);
+    const points: Point[] = [...rest];
+    const last = rest[rest.length - 1] ?? from.point;
+    if (lane !== undefined && Math.abs(last.y - lane.y) > SAME_POINT) {
+      points.push({ x: last.x, y: lane.y });
     }
+    points.push(to.point);
+    return { kind: 'walk', points };
   }
 
   // Dari mesin ke papan stok: lanjut di lajur, belok, gabung, lewat gerbang.

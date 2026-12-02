@@ -229,7 +229,13 @@ export const ROAD_CURVE: ImageSpec = {
   path: 'world/road-curve.png',
   scale: ROAD_SCALE,
 };
-
+/** Bingkai Area Kritis Level 1-5 (318x715, tanpa pembesaran). */
+export const CRITICAL_ART: ImageSpec = {
+  key: 'critical-area',
+  sourceKey: 'critical-area-src',
+  path: 'world/area-kritis.png',
+  scale: 1,
+};
 /**
  * Sprite robot gambar sendiri untuk RobotView (Level 1-1 dan 1-2). Gambar
  * sudah setinggi 64 px, jadi dimuat apa adanya (scale 1) dan dikecilkan di
@@ -299,6 +305,7 @@ export const TECHNICIAN_ART: readonly ImageSpec[] = [
 export const IMAGES: readonly ImageSpec[] = [
   ROAD_STRAIGHT,
   ROAD_CURVE,
+  CRITICAL_ART,
   ROBOT_IMAGE_BLUE,
   ROBOT_IMAGE_RED,
   ...TECHNICIAN_ART,
@@ -310,6 +317,7 @@ export const EXTRA_FILES: readonly string[] = [
   'world/tiny-factory-license.txt',
   'world/road-straight.png',
   'world/road-curve.png',
+  CRITICAL_ART.path,
   ROBOT_IMAGE_BLUE.path,
   ROBOT_IMAGE_RED.path,
   ARENA_BACKGROUND.path,
