@@ -48,11 +48,45 @@ export const ICON_NOTE = 'Ikon antarmuka dibuat oleh tim.';
 export const GENERATOR_NOTE =
   'Potret, logo, dan latar Beranda dibuat dengan bantuan generator gambar (ChatGPT, OpenAI); latar potret dan logo dihapus dengan Photoroom.';
 
-/** Ganti dengan nama enam anggota tim. */
-export const TEAM_MEMBERS: readonly string[] = [
-  'Widad',
-  'Aldi',
-  'Azka',
-  'Rifarel',
-  'Fikri',
+export interface TeamMemberProfile {
+  name: string;
+  nim: string;
+  github: string;
+  photo: string;
+}
+
+export const TEAM_PROFILES: readonly TeamMemberProfile[] = [
+  {
+    name: 'Widad Nabila Arianto',
+    nim: 'NPM: 257006111007',
+    github: 'https://github.com/widadnanabila',
+    photo: 'assets/characters/widad/widad-senang.png',
+  },
+  {
+    name: 'Aldi Muhammad Fardhan',
+    nim: 'NPM: 257006111016',
+    github: 'https://github.com/NataDkoko',
+    photo: 'assets/characters/aldi/aldi-senang.png',
+  },
+
+  {
+    name: 'Muhammad Azka Fakhri Fairuz',
+    nim: 'NPM: 257006111019',
+    github: 'https://github.com/zkkaa',
+    photo: 'assets/characters/azka/azka-senang.png',
+  },
+  {
+    name: 'Rifarel',
+    nim: 'NPM: 257006111052',
+    github: 'https://github.com/Rifarel',
+    photo: 'assets/characters/rifal/rifal-senang.png',
+  },
+  {
+    name: 'Muhammad Fikri Biban Putra',
+    nim: 'NPM: 257006111165',
+    github: 'https://github.com/mfikribp',
+    photo: 'assets/characters/fikri/fikri-senang.png',
+  },
 ];
+
+export const TEAM_MEMBERS: readonly string[] = TEAM_PROFILES.map((m) => m.name);
