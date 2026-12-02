@@ -661,3 +661,20 @@ export const CRITICAL_AREA = {
   labelColor: '#fde68a',
   label: 'AREA KRITIS',
 } as const;
+/** Chip judul zona di arena alur bergambar (Level 1-5): panel kecil hanya selebar teks. */
+/** Chip teks di arena alur bergambar (Level 1-5): wadah biru kecil. */
+export const ZONE_CHIP = {
+  height: 24,
+  padX: 12,
+  fillAlpha: 0.85,
+  /** Latar chip untuk teks status (selebar teks, ikut berubah panjang). */
+  textFill: '#132238',
+  textPadX: 8,
+  textPadY: 3,
+  /** Hitungan aula turun sekian piksel supaya tidak menempel chip judul. */
+  counterDrop: 18,
+  /** Label pintu (kartu dan mutex) berada sekian piksel di atas pusat pintu. */
+  doorLabelLift: 80,
+  /** Jarak teks "Di area kritis" di bawah tepi bawah bingkai Area Kritis. */
+  criticalLabelGap: 16,
+} as const;

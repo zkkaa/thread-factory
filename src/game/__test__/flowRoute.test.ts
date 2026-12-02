@@ -21,6 +21,28 @@ const stockRoute: FlowRoute = {
 };
 
 describe('planFlowMove (Level 1-5)', () => {
+    it('selesai: turun ke jalan, lewat kotak sinyal, lalu ke zona E', () => {
+    const exitRoute: FlowRoute = {
+      ...route,
+      exit: [
+        { x: 1015, y: 350 },
+        { x: 1150, y: 350 },
+      ],
+    };
+    const move = planFlowMove(
+      exitRoute,
+      { zone: 'stock', point: { x: 926, y: 245 } },
+      { zone: 'done', point: { x: 1165, y: 245 } },
+    );
+    expect(move).toEqual({
+      kind: 'walk',
+      points: [
+        { x: 926, y: 350 },
+        { x: 1015, y: 350 },
+        { x: 1150, y: 350 },
+      ],
+    });
+  });
   it('penempatan pertama dan titik sama tidak berpindah', () => {
     const place = { zone: 'work' as const, point: { x: 380, y: 245 } };
     expect(planFlowMove(route, null, place).kind).toBe('none');
