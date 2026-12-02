@@ -161,5 +161,14 @@ export function planFlowMove(
     return { kind: 'walk', points: [route.gate, to.point] };
   }
 
+  // Dari papan stok ke zona selesai: turun ke jalan, lewat kotak sinyal, ke E.
+  if (from.zone === 'stock' && to.zone === 'done' && route.exit !== undefined) {
+    const roadY = route.exit[0]?.y ?? 350;
+    return {
+      kind: 'walk',
+      points: [{ x: from.point.x, y: roadY }, ...route.exit],
+    };
+  }
+
   return direct;
 }
