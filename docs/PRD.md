@@ -84,7 +84,7 @@ Karya terkait **wajib dikutip di Bab II laporan** dan dijelaskan perbedaannya:
 | Aula mesin berkapasitas | Area dengan kapasitas yang dijaga semaphore |
 | Lampu sinyal "siap/tunggu" | Condition variable |
 | Antrean di depan pintu | Wait queue |
-| Ban berjalan berslot terbatas | Bounded buffer |
+| Jalur Barang berslot terbatas | Bounded buffer |
 | Si Penjadwal (robot RUNNING menyala, robot READY "dibekukan") | Scheduler dan context switch |
 | Core 1 dan Core 2 (meja kerja Si Penjadwal) | CPU core (`cores`) |
 | Pak Mandor (pemandu tutorial, petunjuk, dan penilai) | Penjelas konsep per level |
@@ -185,13 +185,13 @@ Prioritas: **P0** = MVP, **P1** = wajib, **P2** = bonus. *Kesepakatan akhir: sem
 
 ### Modul 2: Masalah Klasik Konkurensi
 
-**Level 2-1: Ban Berjalan (Producer-Consumer)** `P1`
-- **Situasi:** 2 sampai 4 producer, 2 sampai 4 consumer, ban dengan N slot (bounded buffer).
-- **Kegagalan:** overflow (ban penuh: barang jatuh), underflow (ban kosong: tangan consumer meraih kosong), race pada ban.
-- **Alat:** semaphore `empty`, semaphore `full`, mutex pelindung ban.
+**Level 2-1: Jalur Barang (Producer-Consumer)** `P1`
+- **Situasi:** 2 sampai 4 producer, 2 sampai 4 consumer, jalur barang dengan N slot (bounded buffer).
+- **Kegagalan:** overflow (jalur penuh: barang jatuh), underflow (jalur kosong: tangan consumer meraih kosong), race pada jalur barang.
+- **Alat:** semaphore `empty`, semaphore `full`, mutex pelindung jalur barang.
 - **Bandingkan:** kapasitas N berbeda; rasio producer dan consumer berbeda.
 - **Konsep:** bounded buffer, tiga semaphore.
-- **Tata letak:** jalur producer di kiri dan jalur consumer di kanan (program berbeda, jalur terpisah) dengan ban di tengah.
+- **Tata letak:** jalur producer di kiri dan jalur consumer di kanan (program berbeda, jalur terpisah) dengan Jalur Barang di tengah.
 
 **Level 2-2: Papan Pengumuman (Readers-Writers)** `P1`
 - **Situasi:** banyak reader boleh bersamaan; writer harus eksklusif.
@@ -210,7 +210,7 @@ Prioritas: **P0** = MVP, **P1** = wajib, **P2** = bonus. *Kesepakatan akhir: sem
 - **Tata letak:** meja bundar (bukan jalur dengan checkpoint); langkah tiap teknisi ditampilkan sebagai cincin progres.
 
 **Level 2-4: Lini Produksi Penuh** `P2`
-- Ban berjalan, papan pengumuman, dan meja teknisi aktif bersamaan; jatah "anggaran alat" terbatas (ditampilkan sebagai koin di toolbox).
+- Jalur Barang, papan pengumuman, dan meja teknisi aktif bersamaan; jatah "anggaran alat" terbatas (ditampilkan sebagai koin di toolbox).
 - **Tata letak:** tiga area dalam satu arena.
 
 ## 10. Sistem Skor *(diubah sesuai kesepakatan akhir, 26 Okt 2026)*

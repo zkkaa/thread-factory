@@ -198,7 +198,7 @@ export function scaledSignalBox(scale = 1): { width: number; height: number } {
     height: DESK_ART.signalBox.height * scale,
   };
 }
-/** Gambar arena ban berjalan Level 2-1. */
+/** Gambar arena Jalur Barang Level 2-1. */
 export const BELT_ART = {
   belt: {
     key: 'belt-level-2-1',

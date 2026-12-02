@@ -82,7 +82,7 @@ export function ToolboxHud({ controller, state }: ToolboxHudProps) {
   if (hasBelt) {
     tabs.push({
       id: 'belt',
-      label: 'Ban Berjalan',
+      label: 'Jalur Barang',
       content: <BeltToolbox controller={controller} state={state} />,
     });
   }

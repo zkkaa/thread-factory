@@ -27,9 +27,9 @@ export type Instruction =
   | { op: 'ENTER_AREA'; area: string }
   | { op: 'LEAVE_AREA'; area: string }
 
-  // Ban berjalan (T-048). Tidak memblokir; pembatasnya semaphore empty/full.
-  | { op: 'PUT_ITEM'; buffer: string } // taruh satu barang; ban penuh = overflow
-  | { op: 'TAKE_ITEM'; buffer: string } // ambil satu barang; ban kosong = underflow
+  // Jalur Barang (T-048). Tidak memblokir; pembatasnya semaphore empty/full.
+  | { op: 'PUT_ITEM'; buffer: string } // taruh satu barang; jalur penuh = overflow
+  | { op: 'TAKE_ITEM'; buffer: string } // ambil satu barang; jalur kosong = underflow
 
   // Readers-Writers (T-051, Level 2-2). Acquire bisa memblokir (WAITING).
   | { op: 'RW_ACQUIRE_READ'; lock: string }
@@ -103,7 +103,7 @@ export interface EngineConfig {
   /** Kapasitas area berkapasitas, mis. { aula: 3 }. Bila tidak dispesifikasikan, default {}. */
   areas?: Record<string, number>;
 
-  /** Kapasitas ban berjalan, mis. { ban: 3 }. Bila tidak ada, default {}. */
+  /** Kapasitas Jalur Barang, mis. { ban: 3 }. Bila tidak ada, default {}. */
   buffers?: Record<string, number>;
 
   /** Kunci pembaca/penulis: nama -> kebijakan (Level 2-2). Bila tidak ada, default {}. */
@@ -201,13 +201,13 @@ export interface BufferSnapshot {
   id: string;
   capacity: number;
 
-  /** Barang di ban saat ini. */
+  /** Barang di Jalur Barang saat ini. */
   items: number;
 
-  /** Berapa kali PUT_ITEM pada ban penuh (barang jatuh). */
+  /** Berapa kali PUT_ITEM pada jalur penuh (barang jatuh). */
   overflows: number;
 
-  /** Berapa kali TAKE_ITEM pada ban kosong (tangan meraih kosong). */
+  /** Berapa kali TAKE_ITEM pada jalur kosong (tangan meraih kosong). */
   underflows: number;
 
   /** Barang yang berhasil ditaruh dan diambil. */
@@ -248,7 +248,7 @@ export interface Snapshot {
   /** Total eksekusi instruksi sejak tick 0 (satu per thread terpilih per tick). */
   executedInstructions: number;
 
-  /** Keadaan tiap ban berjalan (kosong bila level tanpa ban). */
+  /** Keadaan tiap Jalur Barang (kosong bila level tanpa jalur barang). */
   buffers: BufferSnapshot[];
 
   /** Jumlah overflow dan underflow dari semua ban. */

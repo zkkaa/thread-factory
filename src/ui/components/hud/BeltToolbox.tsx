@@ -34,7 +34,7 @@ const GUARDS: { guard: BeltGuard; title: string; hint: string }[] = [
 ];
 
 /**
- * Toolbox ban berjalan (Level 2-1): dua penjaga semaphore yang dinyalakan
+ * Toolbox Jalur Barang (Level 2-1): dua penjaga semaphore yang dinyalakan
  * atau dimatikan. Tiap penjaga berlaku untuk semua robot yang sesuai.
  * Terkunci setelah simulasi dimulai.
  */

@@ -2,7 +2,7 @@ import type { LevelDefinition } from '../types';
 
 /**
  * Teks Pak Mandor untuk Level 2-4 (Lini Produksi Penuh).
- * Tiga area: Ban Berjalan, Papan Pengumuman, dan Meja Teknisi.
+ * Tiga area: Jalur Barang, Papan Pengumuman, dan Meja Teknisi.
  * Angka anggaran (4 koin) harus sama dengan LEVEL_2_4_TOOL_BUDGET.
  * Kriteria bintang tampil di chip Misi, jadi tidak ditulis di dialog.
  */
@@ -16,7 +16,7 @@ export const LEVEL_2_4_CONTENT: Required<
     {
       mood: 'netral',
       text:
-        'Pabrik sekarang besar! Tiga area jalan bersamaan: Ban Berjalan, ' +
+        'Pabrik sekarang besar! Tiga area jalan bersamaan: Jalur Barang, ' +
         'Papan Pengumuman, dan Meja Teknisi.',
     },
     {
@@ -36,7 +36,7 @@ export const LEVEL_2_4_CONTENT: Required<
     'Jalankan dulu tanpa pengaman. Perhatikan area mana yang bermasalah dan ' +
       'apa bentuk masalahnya: barang meluap atau kosong, tulisan setengah ' +
       'jadi, atau teknisi saling menunggu.',
-    'Ban berjalan butuh dua penjaga: satu agar perakit menunggu slot kosong, ' +
+    'Jalur Barang butuh dua penjaga: satu agar perakit menunggu slot kosong, ' +
       'satu agar pengemas menunggu barang tersedia.',
     'Papan butuh pengaman baca-tulis. Jika pembaca selalu didahulukan, ' +
       'penulis bisa menunggu terlalu lama dan tidak kebagian giliran. ' +
@@ -60,9 +60,9 @@ export const LEVEL_2_4_CONTENT: Required<
   ],
   explanation: {
     pass:
-      'Ketiga area berjalan tuntas dalam anggaran terbatas. Di ban, dua ' +
-      'penjaga membuat perakit menunggu saat ban penuh dan pengemas menunggu ' +
-      'saat ban kosong. Di papan, aturan giliran yang adil membuat pembaca ' +
+      'Ketiga area berjalan tuntas dalam anggaran terbatas. Di Jalur Barang, dua ' +
+      'penjaga membuat perakit menunggu saat jalur penuh dan pengemas menunggu ' +
+      'saat jalur kosong. Di papan, aturan giliran yang adil membuat pembaca ' +
       'tidak melihat tulisan setengah jadi dan semua penulis kebagian ' +
       'giliran. Di meja, Kartu Akses membatasi jumlah teknisi sehingga ' +
       'lingkaran saling menunggu putus. Tiap area punya masalah dan ' +
@@ -70,7 +70,7 @@ export const LEVEL_2_4_CONTENT: Required<
       'dengan cermat. Itulah trade-off dalam sistem nyata.',
     fail:
       'Masih ada area yang bermasalah. Pesan hasil menyebut area pertama ' +
-      'yang gagal: Ban Berjalan, Papan Pengumuman, atau Meja Teknisi. ' +
+      'yang gagal: Jalur Barang, Papan Pengumuman, atau Meja Teknisi. ' +
       'Periksa log kejadian untuk area itu, lalu coba konfigurasi pengaman ' +
       'yang berbeda.',
   },

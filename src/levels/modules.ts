@@ -29,7 +29,7 @@ export const MODULES: readonly ModuleDefinition[] = [
     title: 'Modul 2',
     subtitle: 'Masalah Klasik Konkurensi',
     description:
-      'Tiga masalah klasik yang menjebak banyak sistem: ban berjalan yang ' +
+      'Tiga masalah klasik yang menjebak banyak sistem: Jalur Barang yang ' +
       'penuh atau kosong, papan pengumuman yang membuat penulis kelaparan, ' +
       'dan teknisi yang saling menunggu selamanya.',
     concepts: [

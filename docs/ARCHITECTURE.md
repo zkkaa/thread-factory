@@ -149,13 +149,13 @@ export type Instruction =
   | { op: 'COND_BROADCAST'; cond: string }
   | { op: 'ENTER_AREA'; area: string }
   | { op: 'LEAVE_AREA'; area: string }
-  | { op: 'PUT_ITEM'; buffer: string }    // taruh barang; ban penuh = overflow
-  | { op: 'TAKE_ITEM'; buffer: string }   // ambil barang; ban kosong = underflow
+  | { op: 'PUT_ITEM'; buffer: string }    // taruh barang; Jalur Barang penuh = overflow
+  | { op: 'TAKE_ITEM'; buffer: string }   // ambil barang; Jalur Barang kosong = underflow
   | { op: 'SPIN_UNTIL'; variable: string; atLeast: number }; // busy waiting
   | { op: 'ENTER_AREA'; area: string }            // masuk area berkapasitas (Level 1-3)
   | { op: 'LEAVE_AREA'; area: string };           // keluar area berkapasitas (Level 1-3)
-  | { op: 'PUT_ITEM'; buffer: string }            // ban berjalan: taruh barang (Level 2-1)
-  | { op: 'TAKE_ITEM'; buffer: string };          // ban berjalan: ambil barang (Level 2-1)
+  | { op: 'PUT_ITEM'; buffer: string }            // Jalur Barang: taruh barang (Level 2-1)
+  | { op: 'TAKE_ITEM'; buffer: string };          // Jalur Barang: ambil barang (Level 2-1)
 // Instruksi khusus skenario lain (mis. ACQUIRE_FORK) ditambahkan saat levelnya dikerjakan.
 
 export interface ThreadDef {
@@ -283,7 +283,7 @@ Aula mesin dimodelkan sebagai **area dengan kapasitas** yang dilindungi semaphor
 - Instruksi baru wajib didokumentasikan di bagian 4.2 dan diberi tes (CLAUDE.md bagian 4 aturan 7).
 
 ### 4.10 Instruksi lain yang direncanakan
-`PUT_ITEM` dan `TAKE_ITEM` (T-048) tidak memblokir dan atomik dalam satu tick. Ban penuh menghasilkan overflow, ban kosong underflow, keduanya dihitung. Pembatasnya semaphore `empty` dan `full`.
+`PUT_ITEM` dan `TAKE_ITEM` (T-048) tidak memblokir dan atomik dalam satu tick. Jalur Barang penuh menghasilkan overflow, jalur kosong underflow, keduanya dihitung. Pembatasnya semaphore `empty` dan `full`.
 `PUT_ITEM`, `TAKE_ITEM` (Level 2-1), instruksi akses pembaca/penulis (Level 2-2), dan `ACQUIRE_FORK` (Level 2-3) ditambahkan saat levelnya dikerjakan, dengan prosedur di bagian 11.
 
 ### 4.11 Pemulihan deadlock (Level 2-3) *(baru, T-058)*

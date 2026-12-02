@@ -48,7 +48,7 @@ export interface BufferLabels {
   hasProblem: boolean;
 }
 
-/** Teks header dan statistik ban. Warna selalu disertai teks. */
+/** Teks header dan statistik Jalur Barang. Warna selalu disertai teks. */
 export function describeBuffer(buffer: BufferSnapshot): BufferLabels {
   const status =
     buffer.items >= buffer.capacity
@@ -57,7 +57,7 @@ export function describeBuffer(buffer: BufferSnapshot): BufferLabels {
         ? 'KOSONG'
         : 'TERISI';
   return {
-    header: `Ban Berjalan: ${buffer.items} / ${buffer.capacity} (${status})`,
+    header: `Jalur Barang: ${buffer.items} / ${buffer.capacity} (${status})`,
     stats: `Overflow: ${buffer.overflows} · Underflow: ${buffer.underflows}`,
     hasProblem: buffer.overflows > 0 || buffer.underflows > 0,
   };

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Engine } from '../engine';
 import type { EngineConfig, SimEvent } from '../types';
 
-describe('event ban berjalan (T-049)', () => {
+describe('event Jalur Barang (T-049)', () => {
   it('BUFFER_PUT membawa items, BUFFER_OVERFLOW membawa capacity', () => {
     const config: EngineConfig = {
       threads: [

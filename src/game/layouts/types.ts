@@ -238,7 +238,7 @@ export interface DeskLayout {
 }
 
 /**
- * Arena jenis ban berjalan (Level 2-1, T-096): perakit (producer) di kiri,
+ * Arena jenis Jalur Barang (Level 2-1, T-096): perakit (producer) di kiri,
  * pengepak (consumer) di kanan, ban di tengah. Robot diam di titiknya; yang
  * berubah adalah isi ban (BufferView). Semua koordinat dalam piksel kanvas
  * dan berada di dalam HUD_SAFE (theme.ts).

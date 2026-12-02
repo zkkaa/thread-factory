@@ -391,10 +391,10 @@ export const DESK = {
 } as const;
 
 // ---------------------------------------------------------------------------
-// Ban berjalan (BufferView, T-049)
+// Jalur Barang (BufferView, T-049)
 // ---------------------------------------------------------------------------
 
-/** Gaya ban berjalan. Warna selalu disertai teks (status, overflow, underflow). */
+/** Gaya Jalur Barang. Warna selalu disertai teks (status, overflow, underflow). */
 export const BELT = {
   panelFill: 0x132238,
   panelFillAlpha: 0.7,

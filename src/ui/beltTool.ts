@@ -2,7 +2,7 @@ import type { PlacedTool } from '../engine/tools';
 import type { LevelDefinition } from '../levels/types';
 
 /**
- * Logika murni toolbox ban berjalan (Level 2-1), dipisah dari React agar
+ * Logika murni toolbox Jalur Barang (Level 2-1), dipisah dari React agar
  * bisa dites di Vitest. Ada dua penjaga:
  * - 'slot'  : perakit menunggu slot kosong (empty) sebelum PUT_ITEM, lalu
  *             memberi tanda barang tersedia (full);

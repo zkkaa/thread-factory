@@ -17,7 +17,7 @@ import { LEVEL_2_4_CONTENT } from './level-2-4.content';
  * bukan nomor level lain.
  */
 const COMPONENTS: readonly { level: LevelDefinition; label: string }[] = [
-  { level: level2_1, label: 'Ban Berjalan' },
+  { level: level2_1, label: 'Jalur Barang' },
   { level: level2_2, label: 'Papan Pengumuman' },
   { level: level2_3, label: 'Meja Teknisi' },
 ];

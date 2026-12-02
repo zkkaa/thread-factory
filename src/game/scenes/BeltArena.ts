@@ -8,7 +8,7 @@ import { BufferView } from '../views/BufferView';
 import { HallRobotView } from '../views/HallRobotView';
 
 /**
- * Arena ban berjalan (Level 2-1), dipakai LevelScene bila layout berjenis
+ * Arena Jalur Barang (Level 2-1), dipakai LevelScene bila layout berjenis
  * 'belt'. Menyalurkan snapshot dan event ke BufferView dan keempat robot.
  * Tidak ada aturan permainan di sini: overflow dan underflow datang dari engine.
  */

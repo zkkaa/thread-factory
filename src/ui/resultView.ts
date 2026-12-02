@@ -71,13 +71,13 @@ function beltQuote(
 ): string {
   if (ok) return `${total} barang sampai, tidak ada yang jatuh.`;
   if (overflow > 0 && underflow > 0) {
-    return `Barang jatuh ${overflow} kali dan pengemas meraih ban kosong ${underflow} kali.`;
+    return `Barang jatuh ${overflow} kali dan pengemas meraih Jalur Barang yang kosong ${underflow} kali.`;
   }
   if (overflow > 0) {
-    return `Ada ${overflow} barang jatuh karena ban penuh.`;
+    return `Ada ${overflow} barang jatuh karena Jalur Barang penuh.`;
   }
   if (underflow > 0) {
-    return `Pengemas meraih ban kosong ${underflow} kali.`;
+    return `Pengemas meraih Jalur Barang yang kosong ${underflow} kali.`;
   }
   const progress = `Baru ${taken} dari ${total} barang sampai.`;
   return completed ? progress : `${progress} Robot saling menunggu.`;

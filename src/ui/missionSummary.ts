@@ -51,7 +51,7 @@ export function deriveMission(level: LevelDefinition): MissionSummary {
     correctText = `Benar: semua robot selesai tanpa bentrok di ${area.name}.`;
   } else if (items !== null) {
     targetText = `kirim ${items} barang ke pengemas tanpa overflow dan underflow`;
-    correctText = `Benar: ${items} barang sampai ke pengemas, tidak ada yang jatuh atau terambil dari ban kosong.`;
+    correctText = `Benar: ${items} barang sampai ke pengemas, tidak ada yang jatuh atau terambil dari Jalur Barang yang kosong.`;
   } else {
     targetText = `${target.variable} = ${target.value}`;
     correctText = 'Benar: semua robot selesai dan targetnya tercapai.';

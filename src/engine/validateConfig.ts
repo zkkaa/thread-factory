@@ -72,7 +72,7 @@ export function validateConfig(config: EngineConfig): void {
     }
   }
 
-  // Validasi kapasitas ban berjalan (buffer).
+  // Validasi kapasitas Jalur Barang (buffer).
   const buffers = config.buffers ?? {};
 
   for (const [name, capacity] of Object.entries(buffers)) {

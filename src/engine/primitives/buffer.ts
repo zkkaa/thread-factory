@@ -1,11 +1,11 @@
 import type { BufferSnapshot } from '../types';
 
 /**
- * Ban berjalan berslot terbatas (bounded buffer, Level 2-1).
+ * Jalur Barang berslot terbatas (bounded buffer, Level 2-1).
  *
  * Sengaja TIDAK memblokir: pembatasnya adalah semaphore `empty` dan `full`
- * yang dipasang pemain. Tanpa semaphore, put() pada ban penuh menjadi
- * overflow (barang jatuh, tidak masuk) dan take() pada ban kosong menjadi
+ * yang dipasang pemain. Tanpa semaphore, put() pada jalur penuh menjadi
+ * overflow (barang jatuh, tidak masuk) dan take() pada jalur kosong menjadi
  * underflow (tangan meraih kosong); keduanya hanya dihitung.
  */
 export class BoundedBuffer {
@@ -26,12 +26,12 @@ export class BoundedBuffer {
     }
   }
 
-  /** Jumlah barang di ban saat ini. */
+  /** Jumlah barang di Jalur Barang saat ini. */
   get count(): number {
     return this.items;
   }
 
-  /** @returns true bila barang masuk; false bila ban penuh (overflow). */
+  /** @returns true bila barang masuk; false bila jalur penuh (overflow). */
   put(): boolean {
     if (this.items >= this.capacity) {
       this.overflows += 1;
@@ -42,7 +42,7 @@ export class BoundedBuffer {
     return true;
   }
 
-  /** @returns true bila barang terambil; false bila ban kosong (underflow). */
+  /** @returns true bila barang terambil; false bila jalur kosong (underflow). */
   take(): boolean {
     if (this.items <= 0) {
       this.underflows += 1;

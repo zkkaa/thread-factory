@@ -17,7 +17,7 @@ interface SlotView {
 }
 
 /**
- * Ban berjalan berslot terbatas. Barang menumpuk dari sisi consumer (kanan).
+ * Jalur Barang berslot terbatas. Barang menumpuk dari sisi consumer (kanan).
  * Panah di bawah slot menunjukkan arah aliran (kiri ke kanan). Saat barang
  * ditaruh, peti meluncur dari ujung producer ke slotnya; saat diambil, peti
  * meluncur keluar di ujung consumer. Overflow tampil sebagai peti jatuh di

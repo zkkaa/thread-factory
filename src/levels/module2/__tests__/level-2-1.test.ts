@@ -35,8 +35,8 @@ function guardedThreads(): ThreadDef[] {
   });
 }
 
-describe('Level 2-1: Ban Berjalan (T-050)', () => {
-  it('konfigurasi: 2 perakit, 2 pengemas, ban kapasitas 3, level modul 2', () => {
+describe('Level 2-1: Jalur Barang (T-050)', () => {
+  it('konfigurasi: 2 perakit, 2 pengemas, kapasitas jalur 3, level modul 2', () => {
     expect(level2_1.module).toBe(2);
     expect(level2_1.threads).toHaveLength(4);
     expect(

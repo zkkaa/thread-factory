@@ -138,7 +138,7 @@ export function describeEvent(
       return {
         tick,
         kind: 'instruction',
-        text: `${nameOf(event.thread)} menaruh barang di ban "${event.buffer}" (${event.items} barang)`,
+        text: `${nameOf(event.thread)} menaruh barang di Jalur Barang (${event.items} barang)`,
         minor: false,
       };
 
@@ -146,7 +146,7 @@ export function describeEvent(
       return {
         tick,
         kind: 'instruction',
-        text: `${nameOf(event.thread)} mengambil barang dari ban "${event.buffer}" (${event.items} barang tersisa)`,
+        text: `${nameOf(event.thread)} mengambil barang dari Jalur Barang (${event.items} barang tersisa)`,
         minor: false,
       };
 
@@ -154,7 +154,7 @@ export function describeEvent(
       return {
         tick,
         kind: 'overload',
-        text: `OVERFLOW di ban "${event.buffer}": kapasitas ${event.capacity} tercapai!`,
+        text: `OVERFLOW di Jalur Barang: kapasitas ${event.capacity} tercapai!`,
         minor: false,
       };
 
@@ -162,7 +162,7 @@ export function describeEvent(
       return {
         tick,
         kind: 'blocked',
-        text: `${nameOf(event.thread)} gagal mengambil barang: ban "${event.buffer}" kosong!`,
+        text: `${nameOf(event.thread)} gagal mengambil barang: Jalur Barang kosong!`,
         minor: false,
       };
     case 'RW_ACQUIRED':

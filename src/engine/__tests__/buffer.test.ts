@@ -43,7 +43,7 @@ describe('BoundedBuffer', () => {
     expect(b.snapshot().totalPut).toBe(2);
   });
 
-  it('take pada ban kosong menjadi underflow', () => {
+  it('take pada Jalur Barang kosong menjadi underflow', () => {
     const b = new BoundedBuffer('b', 2);
     expect(b.take()).toBe(false);
     expect(b.snapshot().underflows).toBe(1);

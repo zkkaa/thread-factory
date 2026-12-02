@@ -288,7 +288,7 @@ function beltInvariant(expected: number) {
     if (snap.overflowCount > 0 || snap.underflowCount > 0) {
       return {
         ok: false,
-        message: `Overflow ${snap.overflowCount}x, underflow ${snap.underflowCount}x di ban.`,
+        message: `Overflow ${snap.overflowCount}x, underflow ${snap.underflowCount}x di Jalur Barang.`,
       };
     }
     if (ban === undefined || ban.totalTaken !== expected) {
