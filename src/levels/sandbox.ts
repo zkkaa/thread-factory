@@ -294,7 +294,7 @@ function beltInvariant(expected: number) {
     if (ban === undefined || ban.totalTaken !== expected) {
       return {
         ok: false,
-        message: `Seharusnya ${expected} barang sampai di pengepak, hasilnya ${ban?.totalTaken ?? 0}.`,
+        message: `Seharusnya ${expected} barang sampai di pengemas, hasilnya ${ban?.totalTaken ?? 0}.`,
       };
     }
     return {

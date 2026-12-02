@@ -7,6 +7,7 @@ describe('deriveMission untuk level berban (Level 2-1)', () => {
   it('menyebut jumlah barang, bukan variabel target placeholder', () => {
     const mission = deriveMission(level2_1);
     expect(mission.targetText).toContain('8 barang');
+    expect(mission.targetText).toContain('pengemas');
     expect(mission.targetText).not.toContain('barang = 0');
   });
 

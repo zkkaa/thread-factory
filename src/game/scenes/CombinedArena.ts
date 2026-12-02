@@ -69,7 +69,7 @@ export class CombinedArena {
     this.addZone(scene, layout.assembler.zone, 'Perakit · tambah barang');
     this.addZone(scene, layout.warehouse.zone, 'Penggudang · simpan barang');
     this.addZone(scene, area.zone, 'Aula Mesin · cincin teal = langkah aula');
-    this.addZone(scene, packer.zone, 'Pengepak · menunggu sinyal');
+    this.addZone(scene, packer.zone, 'Pengemas · menunggu sinyal');
 
     const roundsOf = (threadId: string): number =>
       level.threads.find((def) => def.id === threadId)?.repeat ?? 1;
@@ -293,7 +293,7 @@ export class CombinedArena {
     );
     if (packer === undefined) {
       throw new Error(
-        `Thread pengepak "${this.layout.packer.threadId}" tidak ada.`,
+        `Thread pengemas "${this.layout.packer.threadId}" tidak ada.`,
       );
     }
     const sleeping =
@@ -304,7 +304,7 @@ export class CombinedArena {
       sleeping
         ? 'TIDUR · WAITING (hemat core)'
         : packer.state === 'TERMINATED'
-          ? 'Pengepakan selesai'
+          ? 'Pengemasan selesai'
           : packer.busyWaitTicks > 0
             ? 'Mengecek terus · busy waiting'
             : 'Menunggu barang / bekerja',

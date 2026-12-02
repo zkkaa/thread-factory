@@ -93,7 +93,7 @@ export class DeskView {
     } else {
       this.art = null;
       this.addZone(scene, layout.workZone, 'Area Perakit');
-      this.addZone(scene, layout.packZone, 'Area Pengepak');
+      this.addZone(scene, layout.packZone, 'Area Pengemas');
       this.addZone(scene, layout.table, 'Meja Barang', true);
       this.count = this.track(
         scene.add

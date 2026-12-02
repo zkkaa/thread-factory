@@ -174,7 +174,7 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
       'busy waiting, yaitu mengecek kondisi berulang-ulang sambil menghabiskan ' +
       'CPU.',
     inGame:
-      'Lampu Sinyal: pengepak tidur sampai lampu hijau (barang di meja cukup).',
+      'Lampu Sinyal: pengemas tidur sampai lampu hijau (barang di meja cukup).',
   },
   {
     term: 'Deadlock',

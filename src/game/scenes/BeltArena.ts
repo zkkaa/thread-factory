@@ -31,7 +31,7 @@ export class BeltArena {
   ) {
     this.bufferId = layout.bufferId;
     this.zone(scene, layout.producerZone, 'Area Perakit');
-    this.zone(scene, layout.consumerZone, 'Area Pengepak');
+    this.zone(scene, layout.consumerZone, 'Area Pengemas');
 
     const bufferSnap = snapshot.buffers.find((b) => b.id === layout.bufferId);
     if (bufferSnap === undefined) {

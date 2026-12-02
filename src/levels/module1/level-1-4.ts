@@ -3,14 +3,14 @@ import type { LevelDefinition } from '../types';
 
 /**
  * Batas tick busy waiting yang masih dianggap hemat. Kapasitas baterai bawaan
- * 20 tick (engine/metrics.ts); di atas batas ini baterai pengepak lebih dari
+ * 20 tick (engine/metrics.ts); di atas batas ini baterai pengemas lebih dari
  * setengah terkuras.
  */
 export const LEVEL_1_4_BUSY_WAIT_LIMIT = 10;
-/** Kapasitas baterai pengepak: setelah segini tick busy waiting, ia mati dan pabrik berhenti. */
+/** Kapasitas baterai pengemas: setelah segini tick busy waiting, ia mati dan pabrik berhenti. */
 export const LEVEL_1_4_BATTERY_TICKS = 40;
 
-/** Kapasitas kotak sinyal: pengepak baru boleh bekerja saat isinya segini. */
+/** Kapasitas kotak sinyal: pengemas baru boleh bekerja saat isinya segini. */
 export const LEVEL_1_4_BOX_CAPACITY = 3;
 
 /** Jumlah gelombang (putaran program); total barang = gelombang x kapasitas. */
@@ -34,10 +34,10 @@ export const LEVEL_1_4_ASSEMBLER_PROGRAM: Instruction[] = Array.from(
 ).flat();
 
 /**
- * Pengepak (program awal): menunggu sambil terus mengecek kotak (busy
+ * Pengemas (program awal): menunggu sambil terus mengecek kotak (busy
  * waiting), lalu mengepak 3 barang dan mencatatnya di `terkirim`. Lampu Sinyal
  * (T-091) mengganti SPIN_UNTIL dengan tidur. Register `n` berakhir bernilai
- * (barang yang dilihat - 3); nilai negatif berarti pengepak bangun terlalu cepat.
+ * (barang yang dilihat - 3); nilai negatif berarti pengemas bangun terlalu cepat.
  */
 export const LEVEL_1_4_PACKER_PROGRAM: Instruction[] = [
   { op: 'SPIN_UNTIL', variable: 'barang', atLeast: LEVEL_1_4_BOX_CAPACITY },
@@ -69,11 +69,11 @@ const TOTAL_ITEMS = LEVEL_1_4_BOX_CAPACITY * LEVEL_1_4_WAVES;
 
 /**
  * Level 1-4 (Lampu Sinyal): kotak sinyal berkapasitas 3, diisi tiga gelombang.
- * Pengepak baru boleh bekerja setelah kotak berisi 3 barang. Tanpa sinyal, ia
+ * Pengemas baru boleh bekerja setelah kotak berisi 3 barang. Tanpa sinyal, ia
  * terus mengecek (busy waiting): core terpakai sia-sia dan baterainya terkuras.
  * Dengan Lampu Sinyal (condition variable) ia tidur sampai dibangunkan, dan
  * sinyal yang sama dipakai ulang di tiap gelombang.
- * `cores: 2` agar perakit dan pengepak berjalan bersamaan.
+ * `cores: 2` agar perakit dan pengemas berjalan bersamaan.
  */
 export const level1_4: LevelDefinition = {
   id: '1-4',
@@ -83,41 +83,41 @@ export const level1_4: LevelDefinition = {
     {
       mood: 'netral',
       text:
-        'Sekarang bagian pengepakan. Kotak sinyal memuat 3 barang. Perakit ' +
-        'mengisinya sampai penuh, lalu pengepak mengangkut ketiganya. ' +
+        'Sekarang bagian pengemasan. Kotak sinyal memuat 3 barang. Perakit ' +
+        'mengisinya sampai penuh, lalu pengemas mengangkut ketiganya. ' +
         'Ada 3 gelombang, jadi 9 barang.',
     },
     {
       mood: 'sedih',
       text:
-        'Tanpa pengaman, pengepak terus bertanya, "Sudah penuh belum?" ' +
+        'Tanpa pengaman, pengemas terus bertanya, "Sudah penuh belum?" ' +
         'Itu busy waiting: sia-sia dan baterai terkuras. Batasnya 10 tick; ' +
-        'kalau baterai habis (40 tick), pengepak mati dan pabrik berhenti.',
+        'kalau baterai habis (40 tick), pengemas mati dan pabrik berhenti.',
     },
     {
       mood: 'senang',
       text:
-        'Alatmu Lampu Sinyal: pengepak tidur, perakit menyalakan lampu ' +
+        'Alatmu Lampu Sinyal: pengemas tidur, perakit menyalakan lampu ' +
         'setelah barang ketiga siap, di setiap gelombang. Tentukan di mana ' +
         'lampunya menyala.',
     },
   ],
 
   hints: [
-    'Lihat meter baterai pengepak. Apa yang dia lakukan selama menunggu barang?',
+    'Lihat meter baterai pengemas. Apa yang dia lakukan selama menunggu barang?',
     'Terus-menerus mengecek kotak disebut busy waiting: tenaga terpakai padahal ' +
-      'belum ada yang bisa dikerjakan. Dengan Lampu Sinyal, pengepak bisa tidur ' +
+      'belum ada yang bisa dikerjakan. Dengan Lampu Sinyal, pengemas bisa tidur ' +
       'sampai dibangunkan.',
     'Pasang Lampu Sinyal di robot perakit, tepat sesudah WRITE (slot 4): saat ' +
       'barang ketiga sudah ditulis ke kotak. Pilihanmu berlaku di semua gelombang. ' +
-      'Kalau lampu menyala lebih awal, pengepak bangun padahal barang belum cukup.',
+      'Kalau lampu menyala lebih awal, pengemas bangun padahal barang belum cukup.',
   ],
 
   concepts: ['Condition variable', 'Menunggu dengan tidur vs busy waiting'],
 
   explanation: {
     pass:
-      'Robot pengepak menunggu menggunakan Lampu Sinyal (condition variable), ' +
+      'Robot pengemas menunggu menggunakan Lampu Sinyal (condition variable), ' +
       'sehingga tidak perlu terus-menerus mengecek kotak dan menggunakan core. ' +
       'Saat menunggu, robot melepas Pintu Mutex. Ketika bangun, robot mengambil ' +
       'mutex kembali sebelum memeriksa jumlah barang. Condition variable tidak ' +
@@ -126,15 +126,15 @@ export const level1_4: LevelDefinition = {
       'dipakai berulang di tiap gelombang.',
 
     fail:
-      'Tanpa menggunakan Lampu Sinyal, robot pengepak akan terus mengecek kotak ' +
+      'Tanpa menggunakan Lampu Sinyal, robot pengemas akan terus mengecek kotak ' +
       'meskipun barang belum cukup. Hal ini membuat core terpakai sia-sia ' +
       '(busy waiting). Jika sinyal dikirim sebelum barang mencapai 3, robot ' +
-      'pengepak bisa bangun terlalu cepat. Gunakan condition variable bersama ' +
+      'pengemas bisa bangun terlalu cepat. Gunakan condition variable bersama ' +
       'mutex dan kirim sinyal setelah robot perakit menulis barang ketiga.',
   },
   resultTitle: {
-    pass: 'Bagus! Pengepak Hemat Baterai!',
-    fail: 'Waduh, Baterai Pengepak Terkuras!',
+    pass: 'Bagus! Pengemas Hemat Baterai!',
+    fail: 'Waduh, Baterai Pengemas Terkuras!',
   },
   layoutId: '1-4',
   threads: LEVEL_1_4_THREADS,
@@ -170,7 +170,7 @@ export const level1_4: LevelDefinition = {
         return {
           ok: false,
           message:
-            'Pengepak bangun saat barang belum cukup 3. Lampu harus menyala ' +
+            'Pengemas bangun saat barang belum cukup 3. Lampu harus menyala ' +
             'SESUDAH barang cukup.',
         };
       }
@@ -178,18 +178,18 @@ export const level1_4: LevelDefinition = {
         return {
           ok: false,
           message:
-            `Pengepak mengecek kotak ${snap.busyWaitTicks} kali sia-sia ` +
+            `Pengemas mengecek kotak ${snap.busyWaitTicks} kali sia-sia ` +
             '(busy waiting) dan baterainya terkuras.',
         };
       }
       return {
         ok: true,
-        message: 'Semua barang terkirim dan baterai Pengepak tetap hemat.',
+        message: 'Semua barang terkirim dan baterai Pengemas tetap hemat.',
       };
     },
     // PERKIRAAN TANGAN (belum diukur; ukur lalu ganti): perakit 3 x (3 x 21 + 3)
-    // = sekitar 198 tick ditambah ekor pengepak, jadi sekitar 210 tick dengan
-    // Lampu Sinyal. Total tunggu pengepak sekitar 175.
+    // = sekitar 198 tick ditambah ekor pengemas, jadi sekitar 210 tick dengan
+    // Lampu Sinyal. Total tunggu pengemas sekitar 175.
     stars: { fast: 260, lowWait: 260 },
   },
 };

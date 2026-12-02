@@ -67,14 +67,14 @@ describe('MetricsHud', () => {
 });
 
 describe('Metrik busy waiting (T-045)', () => {
-  /** Level 1-1 ditambah satu pengepak yang berputar menunggu stok >= 10. */
+  /** Level 1-1 ditambah satu pengemas yang berputar menunggu stok >= 10. */
   const levelWithSpinner = {
     ...level1_1,
     threads: [
       ...level1_1.threads,
       {
         id: 'P',
-        label: 'Pengepak',
+        label: 'Pengemas',
         program: [
           {
             op: 'SPIN_UNTIL' as const,
@@ -105,11 +105,11 @@ describe('Metrik busy waiting (T-045)', () => {
     const view = deriveMetrics(spinnerController().getState());
     expect(view?.busyWait?.totalTicks).toBe(0);
     expect(view?.busyWait?.robots).toEqual([
-      { id: 'P', label: 'Pengepak', ticks: 0, battery: '100%' },
+      { id: 'P', label: 'Pengemas', ticks: 0, battery: '100%' },
     ]);
   });
 
-  it('baterai pengepak berkurang seiring tick busy waiting', () => {
+  it('baterai pengemas berkurang seiring tick busy waiting', () => {
     const controller = spinnerController();
     for (let i = 0; i < 30; i++) controller.step();
     const view = deriveMetrics(controller.getState());
@@ -120,13 +120,13 @@ describe('Metrik busy waiting (T-045)', () => {
     expect(view?.busyWait?.robots).toHaveLength(1);
   });
 
-  it('HUD menampilkan tick busy waiting dan baterai pengepak', () => {
+  it('HUD menampilkan tick busy waiting dan baterai pengemas', () => {
     const controller = spinnerController();
     for (let i = 0; i < 5; i++) controller.step();
     const html = renderToStaticMarkup(
       <MetricsHud state={controller.getState()} />,
     );
     expect(html).toContain('Tick busy waiting');
-    expect(html).toContain('Baterai Pengepak');
+    expect(html).toContain('Baterai Pengemas');
   });
 });

@@ -49,8 +49,11 @@ function play(tools: PlacedTool[], seed = SEED) {
 const full = (value = 2) => [cards(value), mutex, lamp];
 
 describe('Level 1-5: alur A sampai E (T-094, T-095)', () => {
-  it('data: 8 perakit, 1 pengepak, aula kapasitas 2, stok target 16', () => {
+  it('data: 8 perakit, 1 pengemas, aula kapasitas 2, stok target 16', () => {
     expect(level1_5.threads).toHaveLength(9);
+    expect(level1_5.threads.find((thread) => thread.id === 'P')?.label).toBe(
+      'Pengemas',
+    );
     expect(level1_5.areas).toEqual({ aula: 2 });
     expect(level1_5.goal.target.value).toBe(LEVEL_1_5_TARGET);
     expect(LEVEL_1_5_TARGET).toBe(16);

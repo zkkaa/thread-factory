@@ -35,12 +35,12 @@ function makeThreads(
 
 export const LEVEL_2_1_THREADS: ThreadDef[] = [
   ...makeThreads('P', 'Perakit', LEVEL_2_1_PRODUCERS, PRODUCER_PROGRAM),
-  ...makeThreads('C', 'Pengepak', LEVEL_2_1_CONSUMERS, CONSUMER_PROGRAM),
+  ...makeThreads('C', 'Pengemas', LEVEL_2_1_CONSUMERS, CONSUMER_PROGRAM),
 ];
 
 /**
  * Level 2-1 (Ban Berjalan, Producer-Consumer).
- * Tanpa pengaman, pengepak (consumer) mengambil dari ban kosong pada tick 1
+ * Tanpa pengaman, pengemas (consumer) mengambil dari ban kosong pada tick 1
  * (underflow) karena semua robot langsung berjalan di core terpisah; perakit
  * (producer) menumpuk barang hingga ban penuh (overflow).
  * Catatan penyederhanaan: PUT_ITEM dan TAKE_ITEM atomik dalam satu tick, jadi
@@ -60,13 +60,13 @@ export const level2_1: LevelDefinition = {
       mood: 'netral',
       text:
         'Selamat datang di ban berjalan! Dua perakit menaruh barang, dua ' +
-        'pengepak mengambilnya. Ban hanya muat 3 barang, totalnya 8.',
+        'pengemas mengambilnya. Ban hanya muat 3 barang, totalnya 8.',
     },
     {
       mood: 'sedih',
       text:
         'Tanpa aturan, perakit yang terlalu cepat membuat barang jatuh, ' +
-        'dan pengepak bisa meraih ban kosong. Misi: 8 barang sampai ' +
+        'dan pengemas bisa meraih ban kosong. Misi: 8 barang sampai ' +
         'dengan selamat.',
     },
     {
@@ -77,10 +77,10 @@ export const level2_1: LevelDefinition = {
     },
   ],
   hints: [
-    'Ada dua masalah: barang jatuh karena ban penuh, dan pengepak meraih ban kosong. Tanyakan pada tiap robot: kapan ia seharusnya berhenti dan menunggu?',
-    'Perakit harus menunggu kalau ban penuh. Pengepak harus menunggu kalau belum ada barang di ban.',
+    'Ada dua masalah: barang jatuh karena ban penuh, dan pengemas meraih ban kosong. Tanyakan pada tiap robot: kapan ia seharusnya berhenti dan menunggu?',
+    'Perakit harus menunggu kalau ban penuh. Pengemas harus menunggu kalau belum ada barang di ban.',
     'Penjaga Slot mulai dari 3 karena ban punya 3 tempat kosong. Penjaga Barang mulai dari 0 karena ban masih kosong.',
-    'Perakit menunggu dulu sampai ada tempat kosong, baru menaruh barang, lalu memberi kabar bahwa barang sudah ada. Pengepak melakukan hal yang sama dengan arah sebaliknya: menunggu barang, mengambil, lalu memberi kabar bahwa ada tempat kosong. Urutannya tidak boleh terbalik.',
+    'Perakit menunggu dulu sampai ada tempat kosong, baru menaruh barang, lalu memberi kabar bahwa barang sudah ada. Pengemas melakukan hal yang sama dengan arah sebaliknya: menunggu barang, mengambil, lalu memberi kabar bahwa ada tempat kosong. Urutannya tidak boleh terbalik.',
   ],
   concepts: [
     'Producer-Consumer',
@@ -92,13 +92,13 @@ export const level2_1: LevelDefinition = {
     pass:
       'Ban aman! Tidak ada barang yang jatuh (overflow) dan tidak ada yang diambil dari ban kosong ' +
       '(underflow). Penjaga Slot membuat perakit menunggu saat ban penuh, dan Penjaga Barang ' +
-      'membuat pengepak menunggu saat ban kosong. Robot yang menunggu benar-benar berhenti, ' +
+      'membuat pengemas menunggu saat ban kosong. Robot yang menunggu benar-benar berhenti, ' +
       'tidak sibuk mengecek ban. Penghitung seperti ini disebut semaphore, dan pola perakit ' +
-      'dan pengepak berbagi ban disebut producer-consumer. Catatan: di pabrik sungguhan ban juga ' +
+      'dan pengemas berbagi ban disebut producer-consumer. Catatan: di pabrik sungguhan ban juga ' +
       'butuh mutex agar tidak disentuh dua robot sekaligus. Di simulasi ini menaruh dan mengambil ' +
       'selesai dalam satu tick, jadi dua semaphore sudah cukup.',
     fail:
-      'Ban belum aman. Mungkin barang masih jatuh karena ban penuh, pengepak masih meraih ban ' +
+      'Ban belum aman. Mungkin barang masih jatuh karena ban penuh, pengemas masih meraih ban ' +
       'kosong, atau robot saling menunggu sampai pekerjaan berhenti. Cek apakah Penjaga Slot ' +
       'dan Penjaga Barang sudah terpasang dua-duanya.',
   },
@@ -143,7 +143,7 @@ export const level2_1: LevelDefinition = {
       if (ban === undefined || ban.totalTaken !== LEVEL_2_1_TOTAL_ITEMS) {
         return {
           ok: false,
-          message: `Seharusnya ${LEVEL_2_1_TOTAL_ITEMS} barang sampai di pengepak, hasilnya ${ban?.totalTaken ?? 0}.`,
+          message: `Seharusnya ${LEVEL_2_1_TOTAL_ITEMS} barang sampai di pengemas, hasilnya ${ban?.totalTaken ?? 0}.`,
         };
       }
       return {

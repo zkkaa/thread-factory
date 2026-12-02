@@ -28,8 +28,8 @@ const GUARDS: { guard: BeltGuard; title: string; hint: string }[] = [
   },
   {
     guard: 'item',
-    title: 'Penjaga Barang (Pengepak)',
-    hint: 'Pengepak menunggu Barang Tersedia sebelum mengambil, lalu memberi tanda Slot Kosong.',
+    title: 'Penjaga Barang (Pengemas)',
+    hint: 'Pengemas menunggu Barang Tersedia sebelum mengambil, lalu memberi tanda Slot Kosong.',
   },
 ];
 

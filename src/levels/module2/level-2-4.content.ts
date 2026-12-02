@@ -37,7 +37,7 @@ export const LEVEL_2_4_CONTENT: Required<
       'apa bentuk masalahnya: barang meluap atau kosong, tulisan setengah ' +
       'jadi, atau teknisi saling menunggu.',
     'Ban berjalan butuh dua penjaga: satu agar perakit menunggu slot kosong, ' +
-      'satu agar pengepak menunggu barang tersedia.',
+      'satu agar pengemas menunggu barang tersedia.',
     'Papan butuh pengaman baca-tulis. Jika pembaca selalu didahulukan, ' +
       'penulis bisa menunggu terlalu lama dan tidak kebagian giliran. ' +
       'Bandingkan tiga aturan giliran dan pilih yang membuat keduanya ' +
@@ -61,7 +61,7 @@ export const LEVEL_2_4_CONTENT: Required<
   explanation: {
     pass:
       'Ketiga area berjalan tuntas dalam anggaran terbatas. Di ban, dua ' +
-      'penjaga membuat perakit menunggu saat ban penuh dan pengepak menunggu ' +
+      'penjaga membuat perakit menunggu saat ban penuh dan pengemas menunggu ' +
       'saat ban kosong. Di papan, aturan giliran yang adil membuat pembaca ' +
       'tidak melihat tulisan setengah jadi dan semua penulis kebagian ' +
       'giliran. Di meja, Kartu Akses membatasi jumlah teknisi sehingga ' +

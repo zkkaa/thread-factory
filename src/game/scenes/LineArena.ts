@@ -266,7 +266,7 @@ export class LineArena {
       scene,
       card.x + 70,
       card.y + 10,
-      'Pengepak · menunggu sinyal',
+      'Pengemas · menunggu sinyal',
       10,
     );
     const { lamp, battery } = layout.packer;

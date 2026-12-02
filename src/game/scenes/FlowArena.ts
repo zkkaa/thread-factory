@@ -146,7 +146,7 @@ export class FlowArena {
     this.zone(scene, layout.workZone, 'A · Kerja', compact);
     this.hallPanel = this.zone(scene, layout.hallZone, 'B · Aula Mesin', compact);
     this.zone(scene, layout.stockZone, 'C · Papan Stok', compact);
-    this.zone(scene, layout.packZone, 'D · Pengepak', compact);
+    this.zone(scene, layout.packZone, 'D · Pengemas', compact);
     const doneChip = this.zone(scene, layout.doneZone, 'E · Selesai', compact);
     this.doneChip = compact ? doneChip : null;
     this.doneTitle = this.lastTitle;
@@ -322,7 +322,7 @@ export class FlowArena {
     }
     const packer = snapshot.threads.find((t) => t.id === layout.packerId);
     if (packer === undefined) {
-      throw new Error(`Pengepak "${layout.packerId}" tidak ada di snapshot.`);
+      throw new Error(`Pengemas "${layout.packerId}" tidak ada di snapshot.`);
     }
     this.packerView = new HallRobotView(scene, packer, {
       start: packerSpot,

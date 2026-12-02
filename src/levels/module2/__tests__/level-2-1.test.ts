@@ -36,9 +36,14 @@ function guardedThreads(): ThreadDef[] {
 }
 
 describe('Level 2-1: Ban Berjalan (T-050)', () => {
-  it('konfigurasi: 2 perakit, 2 pengepak, ban kapasitas 3, level modul 2', () => {
+  it('konfigurasi: 2 perakit, 2 pengemas, ban kapasitas 3, level modul 2', () => {
     expect(level2_1.module).toBe(2);
     expect(level2_1.threads).toHaveLength(4);
+    expect(
+      level2_1.threads
+        .filter((thread) => thread.id.startsWith('C'))
+        .map((thread) => thread.label),
+    ).toEqual(['Pengemas 1', 'Pengemas 2']);
     expect(level2_1.buffers).toEqual({ ban: 3 });
   });
 

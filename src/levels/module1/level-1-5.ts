@@ -21,14 +21,14 @@ export const LEVEL_1_5_ASSEMBLER_PROGRAM: Instruction[] = [
   { op: 'WRITE', reg: 'r', to: 'barang' },
 ];
 
-/** Pengepak: menunggu barang (D), lalu mengepak. Tidak menyentuh stok. */
+/** Pengemas: menunggu barang (D), lalu mengemas. Tidak menyentuh stok. */
 export const LEVEL_1_5_PACKER_PROGRAM: Instruction[] = [
   { op: 'SPIN_UNTIL', variable: 'barang', atLeast: 1 },
   { op: 'WORK', ticks: 3 },
 ];
 
 export const LEVEL_1_5_THREADS: ThreadDef[] = [
-  // Urutan penting: pemberi sinyal = thread pertama selain Pengepak (R1).
+  // Urutan penting: pemberi sinyal = thread pertama selain Pengemas (R1).
   ...Array.from({ length: LEVEL_1_5_ROBOTS }, (_, i) => ({
     id: `R${i + 1}`,
     label: `Robot ${i + 1}`,
@@ -37,7 +37,7 @@ export const LEVEL_1_5_THREADS: ThreadDef[] = [
   })),
   {
     id: 'P',
-    label: 'Pengepak',
+    label: 'Pengemas',
     program: LEVEL_1_5_PACKER_PROGRAM.map((ins) => ({ ...ins })),
     repeat: 1,
   },
@@ -52,20 +52,20 @@ export const level1_5: LevelDefinition = {
       mood: 'netral',
       text:
         'Delapan robot merakit dua putaran: masuk Aula Mesin, lalu ' +
-        'mencatat di Papan Stok. Pengepak menunggu di ujung lini.',
+        'mencatat di Papan Stok. Pengemas menunggu di ujung lini.',
     },
     {
       mood: 'berpikir',
       text:
         `Aula hanya punya ${LEVEL_1_5_CAPACITY} mesin dan stok harus ` +
-        `berakhir tepat ${LEVEL_1_5_TARGET}. Pengepak tidak boleh terus ` +
+        `berakhir tepat ${LEVEL_1_5_TARGET}. Pengemas tidak boleh terus ` +
         `mengecek barang.`,
     },
     {
       mood: 'senang',
       text:
         'Tiga alat: Kartu Akses untuk aula, Pintu Mutex untuk Papan Stok, ' +
-        'Lampu Sinyal untuk Pengepak. Amati dulu masalahnya, baru pilih ' +
+        'Lampu Sinyal untuk Pengemas. Amati dulu masalahnya, baru pilih ' +
         'alat.',
     },
   ],
@@ -88,11 +88,11 @@ export const level1_5: LevelDefinition = {
       'Kartu Akses membatasi robot di aula sesuai jumlah mesin. Pintu Mutex menjaga ' +
       'READ, COMPUTE, dan WRITE agar tidak saling menimpa; semaphore saja tidak ' +
       'cukup karena dua robot tetap bisa menulis bersamaan. Lampu Sinyal membuat ' +
-      'Pengepak tidur tanpa terus mengecek. Ketiganya saling melengkapi.',
+      'Pengemas tidur tanpa terus mengecek. Ketiganya saling melengkapi.',
     fail:
       'Periksa satu per satu. Bentrok di aula: nilai Kartu Akses harus sama dengan ' +
       'jumlah mesin. Stok kurang: Papan Stok butuh mutex. Baterai terkuras: ' +
-      'Pengepak butuh condition variable agar tidur, bukan terus mengecek.',
+      'Pengemas butuh condition variable agar tidur, bukan terus mengecek.',
   },
   resultTitle: {
     pass: 'Bagus! Lini Berjalan Serempak!',
@@ -138,12 +138,12 @@ export const level1_5: LevelDefinition = {
       if (snap.busyWaitTicks > 0) {
         return {
           ok: false,
-          message: `Pengepak busy waiting ${snap.busyWaitTicks} tick dan baterainya terkuras.`,
+          message: `Pengemas busy waiting ${snap.busyWaitTicks} tick dan baterainya terkuras.`,
         };
       }
       return {
         ok: true,
-        message: 'Aula, Papan Stok, dan Pengepak sudah benar.',
+        message: 'Aula, Papan Stok, dan Pengemas sudah benar.',
       };
     },
     stars: { fast: FAST, lowWait: LOW_WAIT },

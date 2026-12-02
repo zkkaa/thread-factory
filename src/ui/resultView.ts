@@ -39,7 +39,7 @@ const TIMING_FAIL_TITLE = 'Waduh, Lampu Terlalu Cepat!';
 const TIMING_FAIL_EXPLANATION =
   'Condition variable hanya boleh membangunkan thread setelah kondisinya ' +
   'benar (barang minimal 3). Sinyal yang datang lebih awal membangunkan ' +
-  'Pengepak terlalu dini. Pada program sungguhan, thread yang bangun juga ' +
+  'Pengemas terlalu dini. Pada program sungguhan, thread yang bangun juga ' +
   'mengecek ulang kondisinya (while), bukan langsung melanjutkan.';
 
 function capitalize(text: string): string {
@@ -71,13 +71,13 @@ function beltQuote(
 ): string {
   if (ok) return `${total} barang sampai, tidak ada yang jatuh.`;
   if (overflow > 0 && underflow > 0) {
-    return `Barang jatuh ${overflow} kali dan pengepak meraih ban kosong ${underflow} kali.`;
+    return `Barang jatuh ${overflow} kali dan pengemas meraih ban kosong ${underflow} kali.`;
   }
   if (overflow > 0) {
     return `Ada ${overflow} barang jatuh karena ban penuh.`;
   }
   if (underflow > 0) {
-    return `Pengepak meraih ban kosong ${underflow} kali.`;
+    return `Pengemas meraih ban kosong ${underflow} kali.`;
   }
   const progress = `Baru ${taken} dari ${total} barang sampai.`;
   return completed ? progress : `${progress} Robot saling menunggu.`;
@@ -107,7 +107,7 @@ function batteryQuote(
     return 'Simulasi berhenti sebelum semua robot selesai.';
   }
   if (ok)
-    return `Pengepak tidur sampai lampu menyala, baterai masih ${percent}%.`;
+    return `Pengemas tidur sampai lampu menyala, baterai masih ${percent}%.`;
   if (timingFail) return 'Lampu menyala sebelum barang cukup.';
   if (busyWait > 0) {
     return `Mengecek ${busyWait} kali sia-sia, baterai tinggal ${percent}%.`;
