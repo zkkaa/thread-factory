@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  ASSET_CREDITS,
-  GENERATOR_NOTE,
-  ICON_NOTE,
-  TEAM_MEMBERS,
-} from '../credits';
+import { ASSET_CREDITS, TEAM_MEMBERS } from '../credits';
 
 describe('credits', () => {
   it('setiap kredit aset punya nama, sumber, dan lisensi', () => {
@@ -34,8 +29,4 @@ describe('credits', () => {
     expect(new Set(TEAM_MEMBERS).size).toBe(5);
   });
 
-  it('catatan potret generator dan ikon tim ada (PRD bagian 12 dan 18.4)', () => {
-    expect(GENERATOR_NOTE).toContain('generator gambar');
-    expect(ICON_NOTE).toContain('tim');
-  });
 });

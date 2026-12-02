@@ -1,10 +1,5 @@
 import { APP_VERSION } from '../../../version';
-import {
-  ASSET_CREDITS,
-  GENERATOR_NOTE,
-  ICON_NOTE,
-  TEAM_PROFILES,
-} from '../../credits';
+import { ASSET_CREDITS, TEAM_PROFILES } from '../../credits';
 import type { AssetCredit, CreditKind } from '../../credits';
 
 /** Warna pastel kartu kredit & tim; dipakai bergilir menurut urutan. */
@@ -112,11 +107,6 @@ export function CreditsPanel() {
           credits={ASSET_CREDITS.filter((credit) => credit.kind === kind)}
         />
       ))}
-
-      <div className="flex flex-col gap-1 rounded-lg border-[3px] border-dashed border-navy-900/60 bg-[#fff6d6] px-3 py-2 text-sm">
-        <p>{ICON_NOTE}</p>
-        <p>{GENERATOR_NOTE}</p>
-      </div>
 
       <p className="text-sm text-navy-700">
         Thread Factory: Pabrik Rebutan v{APP_VERSION}

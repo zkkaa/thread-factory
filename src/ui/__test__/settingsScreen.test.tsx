@@ -5,7 +5,7 @@ import {
   type SettingsData,
 } from '../../progress/settingsStore';
 import { APP_VERSION } from '../../version';
-import { ASSET_CREDITS, GENERATOR_NOTE, TEAM_MEMBERS } from '../credits';
+import { ASSET_CREDITS, TEAM_MEMBERS } from '../credits';
 import type { Navigation } from '../navigation';
 import { SettingsScreen } from '../screens/SettingsScreen';
 
@@ -78,7 +78,10 @@ describe('SettingsScreen', () => {
   it('menampilkan kredit aset, catatan generator, anggota tim, dan versi', () => {
     const html = render();
     for (const credit of ASSET_CREDITS) expect(html).toContain(credit.name);
-    expect(html).toContain(GENERATOR_NOTE);
+    expect(html).not.toContain('Ikon antarmuka dibuat oleh tim.');
+    expect(html).not.toContain(
+      'Potret, logo, dan latar Beranda dibuat dengan bantuan generator gambar',
+    );
     for (const member of TEAM_MEMBERS) expect(html).toContain(member);
     expect(html).toContain(`v${APP_VERSION}`);
   });

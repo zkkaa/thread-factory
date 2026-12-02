@@ -43,11 +43,6 @@ export const ASSET_CREDITS: readonly AssetCredit[] = [
   },
 ];
 
-export const ICON_NOTE = 'Ikon antarmuka dibuat oleh tim.';
-
-export const GENERATOR_NOTE =
-  'Potret, logo, dan latar Beranda dibuat dengan bantuan generator gambar (ChatGPT, OpenAI); latar potret dan logo dihapus dengan Photoroom.';
-
 export interface TeamMemberProfile {
   name: string;
   nim: string;
