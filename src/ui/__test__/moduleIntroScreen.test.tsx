@@ -42,10 +42,15 @@ describe('ModuleIntroScreen', () => {
   it('hanya menampilkan konsep modul yang ada di glosarium', () => {
     const html = render(1);
     const terms = new Set(GLOSSARY.map((g) => g.term.toLowerCase()));
-    const shown = MODULES[1].concepts.filter((c) => terms.has(c.toLowerCase()));
-    const hidden = MODULES[1].concepts.filter((c) => !terms.has(c.toLowerCase()));
+    const shown = MODULES[1].concepts.filter((c) =>
+      terms.has(c.toLowerCase()),
+    );
+    const hidden = MODULES[1].concepts.filter(
+      (c) => !terms.has(c.toLowerCase()),
+    );
     for (const concept of shown) expect(html).toContain(concept);
     for (const concept of hidden) expect(html).not.toContain(concept);
+    expect(html).toContain('Deadlock');
     expect(html).toContain('aria-label="Konsep yang akan dipelajari"');
     expect(hitung(html, /<li /g)).toBe(shown.length);
   });

@@ -81,7 +81,7 @@ describe('buildGameSummary', () => {
     const progress = buatProgress({ '1-1': selesai(3) });
     const summary = buildGameSummary(MODULES, progress, konsep);
     expect(summary.concepts).toContain('Race condition');
-    expect(summary.concepts).toContain('Deadlock dan kondisi Coffman');
+    expect(summary.concepts).toContain('Deadlock');
     expect(new Set(summary.concepts).size).toBe(summary.concepts.length);
   });
 });
