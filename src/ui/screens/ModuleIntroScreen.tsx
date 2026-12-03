@@ -2,8 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import type { ModuleDefinition } from '../../levels/types';
 import { MapFog } from '../components/MapFog';
 import { type AutoAdvance, createAutoAdvance } from '../autoAdvance';
+import { GLOSSARY } from '../guideContent';
 import { moduleBuildingImage, moduleMapBackground } from '../moduleArt';
 import type { Navigation } from '../navigation';
+
+const GLOSSARY_TERMS = new Set(
+  GLOSSARY.map((entry) => entry.term.toLowerCase()),
+);
 
 /** Lama bar terisi sebelum tombol Lanjut muncul (PRD bagian 16, S3). */
 export const MODULE_INTRO_MS = 3000;
@@ -150,15 +155,17 @@ export function ModuleIntroScreen({
               Yang akan kamu pelajari
             </h2>
             <ul className="flex flex-wrap gap-2">
-              {moduleDef.concepts.map((concept, index) => (
-                <li
-                  key={concept}
-                  className="flex items-center gap-2 rounded-full border-2 border-navy-900 bg-cream-50 py-1 pr-4 pl-1.5 text-sm font-bold text-navy-900 shadow-md"
-                >
-                  <ConceptBadge index={index} />
-                  {concept}
-                </li>
-              ))}
+              {moduleDef.concepts
+                .filter((concept) => GLOSSARY_TERMS.has(concept.toLowerCase()))
+                .map((concept, index) => (
+                  <li
+                    key={concept}
+                    className="flex items-center gap-2 rounded-full border-2 border-navy-900 bg-cream-50 py-1 pr-4 pl-1.5 text-sm font-bold text-navy-900 shadow-md"
+                  >
+                    <ConceptBadge index={index} />
+                    {concept}
+                  </li>
+                ))}
             </ul>
           </section>
 
