@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { MODULES } from '../../levels/modules';
+import { GLOSSARY } from '../guideContent';
 import type { Navigation } from '../navigation';
 import { ModuleIntroScreen } from '../screens/ModuleIntroScreen';
 
@@ -38,13 +39,15 @@ describe('ModuleIntroScreen', () => {
     expect(html).toContain('Robot-robot pabrik berebut papan stok');
   });
 
-  it('menampilkan semua konsep modul sebagai daftar', () => {
+  it('hanya menampilkan konsep modul yang ada di glosarium', () => {
     const html = render(1);
-    for (const concept of MODULES[1].concepts) {
-      expect(html).toContain(concept);
-    }
+    const terms = new Set(GLOSSARY.map((g) => g.term.toLowerCase()));
+    const shown = MODULES[1].concepts.filter((c) => terms.has(c.toLowerCase()));
+    const hidden = MODULES[1].concepts.filter((c) => !terms.has(c.toLowerCase()));
+    for (const concept of shown) expect(html).toContain(concept);
+    for (const concept of hidden) expect(html).not.toContain(concept);
     expect(html).toContain('aria-label="Konsep yang akan dipelajari"');
-    expect(hitung(html, /<li /g)).toBe(MODULES[1].concepts.length);
+    expect(hitung(html, /<li /g)).toBe(shown.length);
   });
 
   it('menyebut jumlah level', () => {

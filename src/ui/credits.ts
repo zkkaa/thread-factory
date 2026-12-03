@@ -54,7 +54,7 @@ export const TEAM_PROFILES: readonly TeamMemberProfile[] = [
   {
     name: 'Widad Nabila Arianto',
     nim: 'NPM: 257006111007',
-    github: 'https://github.com/widadnanabila',
+    github: 'https://github.com/widadnanabila\nhttps://github.com/welgilab',
     photo: 'assets/characters/widad/widad-senang.png',
   },
   {

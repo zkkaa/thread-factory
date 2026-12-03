@@ -234,12 +234,12 @@ export const ROBOT_SPRITE = {
    * Pengecilan sprite robot gambar sendiri (tekstur tertinggi 64 px, jadi
    * sekitar 29 px di arena). Naikkan bila robot terasa kecil.
    */
-  customScale: 0.45,
+  customScale: 0.72,
   /** Alas elips berwarna state di kaki robot gambar sendiri (ganti pelat). */
-  baseWidth: 22,
-  baseHeight: 7,
+  baseWidth: 34,
+  baseHeight: 10,
   /** Jarak alas di bawah pusat robot (piksel). */
-  baseDrop: 13,
+  baseDrop: 21,
 } as const;
 
 export const ROBOT_FX_TEXT: Phaser.Types.GameObjects.Text.TextStyle = {
