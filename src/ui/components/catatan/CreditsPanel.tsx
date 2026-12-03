@@ -29,9 +29,8 @@ function CreditGroup({
         {credits.map((credit, index) => (
           <li
             key={credit.name}
-            className={`flex flex-col gap-1 rounded-lg border-[3px] border-navy-900 px-3 py-2 shadow-[3px_3px_0_#0b1f3a] ${
-              CARD_TINTS[index % CARD_TINTS.length]
-            }`}
+            className={`flex flex-col gap-1 rounded-lg border-[3px] border-navy-900 px-3 py-2 shadow-[3px_3px_0_#0b1f3a] ${CARD_TINTS[index % CARD_TINTS.length]
+              }`}
           >
             <span className="text-sm font-black leading-tight">
               {credit.name}
@@ -59,7 +58,7 @@ export function TeamPanel() {
       <div>
         <h2 className="text-2xl font-black leading-tight">Tim Pengembang</h2>
         <p className="text-sm font-bold text-navy-800">
-          Kelompok Sistem Operasi - Thread Factory
+          Kelompok 9 Kelas AB - Sistem Operasi - Thread Factory
         </p>
       </div>
 
@@ -67,9 +66,8 @@ export function TeamPanel() {
         {TEAM_PROFILES.map((member, index) => (
           <li
             key={member.name}
-            className={`flex items-center gap-3 rounded-lg border-[3px] border-navy-900 px-3 py-2.5 shadow-[3px_3px_0_#0b1f3a] ${
-              CARD_TINTS[index % CARD_TINTS.length]
-            }`}
+            className={`flex items-center gap-3 rounded-lg border-[3px] border-navy-900 px-3 py-2.5 shadow-[3px_3px_0_#0b1f3a] ${CARD_TINTS[index % CARD_TINTS.length]
+              }`}
           >
             <img
               src={member.photo}
@@ -83,9 +81,16 @@ export function TeamPanel() {
               <span className="mt-0.5 self-start rounded-full border-2 border-navy-900 bg-sun-400 px-2 py-0 text-[11px] font-black">
                 {member.nim}
               </span>
-              <span className="truncate text-xs font-semibold text-navy-700">
-                {member.github}
-              </span>
+              <div className="flex min-w-0 flex-col">
+                {member.github.split('\n').map((url) => (
+                  <span
+                    key={url}
+                    className="truncate text-xs font-semibold text-navy-700"
+                  >
+                    {url}
+                  </span>
+                ))}
+              </div>
             </div>
           </li>
         ))}
