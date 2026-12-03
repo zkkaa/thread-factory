@@ -130,7 +130,7 @@ describe('GameCompleteScreen', () => {
   it('menampilkan konsep dari level selesai dan konsep modul yang belum ada progres', () => {
     const html = renderGame(buatProgress({ '1-1': 3 }));
     expect(html).toContain('Race condition');
-    expect(html).toContain('Deadlock dan kondisi Coffman');
+    expect(html).toContain('Deadlock');
   });
 
   it('punya lima tombol: Sandbox, Bandingkan, Ulangi Level, Kredit, Beranda', () => {

@@ -37,7 +37,7 @@ export const MODULES: readonly ModuleDefinition[] = [
       'Readers-Writers',
       'Starvation',
       'Dining Philosophers',
-      'Deadlock dan kondisi Coffman',
+      'Deadlock',
     ],
     levelIds: ['2-1', '2-2', '2-3', '2-4'],
   },
